@@ -17,13 +17,15 @@ public partial class BossBrain : Node2D
     public bool Enraged, Dead;
     public float FightTime, DeadTime;
     public bool Telegraphing => state == S.LungeWindup;
+    public bool Relunging => state == S.LungeWindup && lungesLeft >= 1 && Enraged && lungesLeft < Def.Phase2Lunges;
+    public float SinceEnragedBurst = 99f; // dev autopilot screenshots
 
     S state = S.Pursue;
     float timer = 1.5f;
     int cycle;
     Vector2 lungeDir;
-    int ringsQueued;
-    float ringTimer, ringOffset;
+    int ringsQueued, lungesLeft;
+    float ringTimer, ringOffset, ringStep;
 
     float SpeedMult => Enraged ? Def.Phase2SpeedMult : 1f;
     float RestMult => Enraged ? Def.Phase2RestMult : 1f;
@@ -41,6 +43,7 @@ public partial class BossBrain : Node2D
     public Vector2 Move(Enemy e, Vector2 dir, float dist, float dt)
     {
         FightTime += dt;
+        SinceEnragedBurst += dt;
         if (!Enraged && e.Hp <= e.MaxHp * Def.Phase2At) Enrage();
 
         timer -= dt;
@@ -48,7 +51,7 @@ public partial class BossBrain : Node2D
         {
             ringsQueued--;
             ringTimer = 0.35f;
-            Ring(e.Pos, ringOffset += 0.5f);
+            Ring(e.Pos, ringOffset += ringStep);
         }
 
         Vector2 v = Vector2.Zero;
@@ -69,14 +72,29 @@ public partial class BossBrain : Node2D
                 break;
             case S.Lunge:
                 v = lungeDir * Def.LungeSpeed * SpeedMult;
-                if (timer <= 0) Rest(e);
+                if (timer <= 0)
+                {
+                    if (--lungesLeft > 0)
+                    {
+                        // Follow-up lunge: re-aim at the player with a short warning.
+                        state = S.LungeWindup;
+                        timer = Def.Phase2RelungeWindup;
+                        lungeDir = dir == Vector2.Zero ? lungeDir : dir;
+                        e.State = 1;
+                    }
+                    else Rest(e);
+                }
                 break;
             case S.BurstWindup:
                 if (timer <= 0)
                 {
+                    int rings = Enraged ? Mathf.Max(1, Def.Phase2Rings) : 1;
+                    ringStep = 1f / rings; // rotate each ring so the gaps don't line up
                     ringOffset = (float)Main.Rng.NextDouble();
                     Ring(e.Pos, ringOffset);
-                    if (Enraged) { ringsQueued = 1; ringTimer = 0.35f; }
+                    ringsQueued = rings - 1;
+                    if (Enraged) SinceEnragedBurst = 0;
+                    ringTimer = 0.35f;
                     Rest(e);
                 }
                 break;
@@ -104,6 +122,7 @@ public partial class BossBrain : Node2D
                 state = S.LungeWindup;
                 timer = Def.LungeWindup * windMult;
                 lungeDir = dir == Vector2.Zero ? Vector2.Right : dir;
+                lungesLeft = Enraged ? Mathf.Max(1, Def.Phase2Lunges) : 1;
                 break;
             case "summon":
                 state = S.SummonWindup;
@@ -143,6 +162,16 @@ public partial class BossBrain : Node2D
         {
             float a = (i + (float)Main.Rng.NextDouble() * 0.5f) / count * Mathf.Tau;
             Main.I.Director.QueueSpawn(def, pos + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (Def.Radius + 16));
+        }
+        if (Enraged && Def.Phase2SummonExtra != null)
+        {
+            var extra = GameData.Enemies[Def.Phase2SummonExtra];
+            int n = Main.Rng.Next(Def.Phase2SummonExtraCount[0], Def.Phase2SummonExtraCount[1] + 1);
+            for (int i = 0; i < n; i++)
+            {
+                float a = (i + 0.5f + (float)Main.Rng.NextDouble() * 0.3f) / n * Mathf.Tau;
+                Main.I.Director.QueueSpawn(extra, pos + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (Def.Radius + 28));
+            }
         }
         Main.I.Fx.Ring(pos, Def.Radius + 10, new Color("#bfe6ff"));
     }

@@ -39,6 +39,10 @@ public class BossDef : EnemyDef
     public string SummonEnemy = "antibody";
     public int[] SummonCount = { 4, 6 };
     public float Phase2At = 0.5f, Phase2SpeedMult = 1.35f, Phase2RestMult = 0.6f;
+    public int Phase2Lunges = 1, Phase2Rings = 2;
+    public float Phase2RelungeWindup = 0.35f;
+    public string Phase2SummonExtra;
+    public int[] Phase2SummonExtraCount = { 0, 0 };
 }
 
 public class WaveDef

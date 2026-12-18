@@ -16,7 +16,9 @@ public partial class AutoTest : Node
     public bool God;
 
     string shotsDir;
-    float t, panelT, endT, enragedT, lungeT;
+    float t, panelT, endT, enragedT, lungeT, relungeT;
+    /// <summary>--wave=N starts the run at wave N (1-based), to test later waves and bosses quickly.</summary>
+    public int StartWave;
     readonly HashSet<string> taken = new();
     readonly List<Vector2> shots = new();
 
@@ -28,6 +30,7 @@ public partial class AutoTest : Node
         foreach (var arg in args)
         {
             if (arg == "--god") a.God = true;
+            else if (arg.StartsWith("--wave=")) a.StartWave = int.Parse(arg.Substring(7)) - 1;
             else if (arg.StartsWith("--shots=")) a.shotsDir = arg.Substring(8);
             else if (arg.StartsWith("--timescale=")) Engine.TimeScale = double.Parse(arg.Substring(12), System.Globalization.CultureInfo.InvariantCulture);
         }
@@ -54,6 +57,9 @@ public partial class AutoTest : Node
                 lungeT = boss.Telegraphing ? lungeT + dt : 0;
                 if (lungeT > 0.3f) Shot("boss_lunge");
                 if (boss.Enraged) { enragedT += dt; if (enragedT > 1.5f) Shot("boss_enraged"); }
+                relungeT = boss.Relunging ? relungeT + dt : 0;
+                if (relungeT > 0.2f) Shot("boss_relunge");
+                if (boss.SinceEnragedBurst > 1.0f && boss.SinceEnragedBurst < 1.3f) Shot("boss_rings");
                 if (boss.Dead && boss.DeadTime > 0.4f) Shot("boss_dead");
             }
             return;

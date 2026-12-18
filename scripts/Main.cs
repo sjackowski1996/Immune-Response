@@ -75,7 +75,7 @@ public partial class Main : Node2D
         Auto = AutoTest.FromArgs();
         if (Auto != null) AddChild(Auto);
 
-        StartWave(0);
+        StartWave(Auto == null ? 0 : Mathf.Clamp(Auto.StartWave, 0, WaveCount - 1));
     }
 
     T Add<T>(T node) where T : Node
