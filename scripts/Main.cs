@@ -17,6 +17,7 @@ public partial class Main : Node2D
     public EnemyManager Enemies;
     public ProjectileManager Projectiles;
     public PickupManager Pickups;
+    public HazardManager Hazards;
     public WeaponSystem Weapons;
     public WaveDirector Director;
     public Fx Fx;
@@ -45,6 +46,7 @@ public partial class Main : Node2D
         arena.Build(ArenaRect);
 
         Pickups = Add(new PickupManager());
+        Hazards = Add(new HazardManager());
         Enemies = Add(new EnemyManager());
         Director = Add(new WaveDirector());
         Player = Add(new Player());
@@ -74,6 +76,16 @@ public partial class Main : Node2D
 
         Auto = AutoTest.FromArgs();
         if (Auto != null) AddChild(Auto);
+        if (Auto?.StartWeapons != null)
+        {
+            foreach (var s in Weapons.Slots.ToArray()) Weapons.Remove(s);
+            foreach (var spec in Auto.StartWeapons)
+            {
+                var parts = spec.Split(':');
+                int tier = parts.Length > 1 ? int.Parse(parts[1]) : 1;
+                Weapons.Add(GameData.Weapons[parts[0]], tier);
+            }
+        }
 
         StartWave(Auto == null ? 0 : Mathf.Clamp(Auto.StartWave, 0, WaveCount - 1));
     }
@@ -94,6 +106,7 @@ public partial class Main : Node2D
             Enemies.Tick(dt);
             Weapons.Tick(dt);
             Projectiles.Tick(dt);
+            Hazards.Tick(dt);
             Pickups.Tick(dt);
             if (Phase == Phase.Wave && Director.Done) EndWave();
         }
@@ -159,6 +172,7 @@ public partial class Main : Node2D
         Director.Stop();
         Enemies.ClearAll();
         Projectiles.ClearAll();
+        Hazards.ClearAll();
         GainBiomass(Pickups.CollectAll());
 
         if (WaveIndex >= WaveCount - 1) { ShowEnd(true); return; }

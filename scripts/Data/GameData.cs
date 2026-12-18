@@ -16,6 +16,36 @@ public class WeaponDef
     public string Id, Name, Kind, Sprite, Projectile, Desc;
     public float Damage, Cooldown, Range, ProjectileSpeed, Knockback;
     public int Pierce, Price;
+    public int Count = 1;
+    public float Spread, Width = 4, Arc = 120, Turn, Tick = 0.5f, Duration, Area, ArmTime = 0.4f;
+    public int MaxMines = 5;
+    public float CountPerTier, PiercePerTier, AreaPerTier;
+
+    // Values at a tier (1-4). Fractional per-tier bonuses round down.
+    public float DamageAt(int tier) => Damage * Tiers.DamageMult(tier);
+    public float CooldownAt(int tier) => Cooldown * Tiers.CooldownMult(tier);
+    public int CountAt(int tier) => Count + (int)(CountPerTier * (tier - 1));
+    public int PierceAt(int tier) => Pierce + (int)(PiercePerTier * (tier - 1));
+    public float AreaAt(int tier) => Area + AreaPerTier * (tier - 1);
+    public int PriceAt(int tier) => (int)System.Math.Round(Price * Tiers.PriceMult(tier));
+}
+
+/// <summary>Weapon tiers I-IV. Two of the same weapon and tier combine into the next tier.</summary>
+public static class Tiers
+{
+    public const int Max = 4;
+    static readonly float[] dmg = { 1f, 1.6f, 2.5f, 4f };
+    static readonly float[] cd = { 1f, 0.92f, 0.85f, 0.78f };
+    static readonly float[] price = { 1f, 1.9f, 3.4f, 6f };
+    static readonly string[] roman = { "I", "II", "III", "IV" };
+    static readonly Color[] colors = { new("#f2f4ff"), new("#6aa8ff"), new("#c07af0"), new("#ff4a5a") };
+
+    static int I(int tier) => Mathf.Clamp(tier, 1, Max) - 1;
+    public static float DamageMult(int tier) => dmg[I(tier)];
+    public static float CooldownMult(int tier) => cd[I(tier)];
+    public static float PriceMult(int tier) => price[I(tier)];
+    public static string Roman(int tier) => roman[I(tier)];
+    public static Color Color(int tier) => colors[I(tier)];
 }
 
 public class EnemyDef

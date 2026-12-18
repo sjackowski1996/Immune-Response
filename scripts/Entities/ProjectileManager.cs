@@ -9,7 +9,7 @@ public partial class ProjectileManager : Node2D
     class Proj
     {
         public Vector2 Pos, Vel;
-        public float Dmg, Knock, Life;
+        public float Dmg, Knock, Life, Turn;
         public int Pierce;
         public bool Hostile;
         public Sprite2D Spr;
@@ -44,17 +44,18 @@ public partial class ProjectileManager : Node2D
         return p;
     }
 
-    public void Fire(string sprite, Vector2 pos, Vector2 vel, float dmg, int pierce, float knock, float life)
+    /// <summary>A player shot. turn &gt; 0 makes it curve toward the nearest enemy (radians per second).</summary>
+    public void Fire(string sprite, Vector2 pos, Vector2 vel, float dmg, int pierce, float knock, float life, float turn = 0)
     {
         var p = Take(sprite, pos, vel, life);
-        p.Dmg = dmg; p.Pierce = pierce; p.Knock = knock; p.Hostile = false;
+        p.Dmg = dmg; p.Pierce = pierce; p.Knock = knock; p.Hostile = false; p.Turn = turn;
     }
 
     /// <summary>An enemy shot that damages the player on touch.</summary>
     public void FireHostile(string sprite, Vector2 pos, Vector2 vel, float dmg, float life)
     {
         var p = Take(sprite, pos, vel, life);
-        p.Dmg = dmg; p.Pierce = 0; p.Knock = 0; p.Hostile = true;
+        p.Dmg = dmg; p.Pierce = 0; p.Knock = 0; p.Hostile = true; p.Turn = 0;
     }
 
     public void Tick(float dt)
@@ -82,6 +83,19 @@ public partial class ProjectileManager : Node2D
             }
             else
             {
+                if (p.Turn > 0)
+                {
+                    var target = enemies.Nearest(p.Pos, 140f);
+                    if (target != null)
+                    {
+                        float cur = p.Vel.Angle();
+                        float want = (target.Pos - p.Pos).Angle();
+                        float diff = Mathf.Wrap(want - cur, -Mathf.Pi, Mathf.Pi);
+                        float step = Mathf.Clamp(diff, -p.Turn * dt, p.Turn * dt);
+                        p.Vel = p.Vel.Rotated(step);
+                        p.Spr.Rotation = p.Vel.Angle();
+                    }
+                }
                 enemies.QueryCircle(p.Pos, 3f, tmp);
                 foreach (var e in tmp)
                 {

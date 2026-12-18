@@ -117,6 +117,46 @@ Save-Ascii 'weapon_spike_protein' @(
   'opppppppoo..',
   'ooooooo.....'
 )
+# New weapons (icons orbit the germ) and their projectiles
+Save-Blob 'weapon_spore_cloud' 10 'p' 'P' 'p' @(@(-2, -1, 1.0, 'G'), @(1.5, 0, 1.0, 'G'), @(-0.5, 2, 0.9, 'G'))
+Save-Ascii 'weapon_enzyme_beam' @(
+  '.oooo.......',
+  'oGggdoooooo.',
+  'oGgggPPPPPPo',
+  'oggddoooooo.',
+  '.oooo.......'
+)
+Save-Blob 'weapon_toxin_mine' 9 'd' 'g' 'd' @(@(0, 0, 1.5, 'r'))
+Save-Ascii 'weapon_flagellum_whip' @(
+  'ooo.........',
+  'oGgo...oo...',
+  'oggo.oo..oo.',
+  '.oo.o......o',
+  '....o.......'
+)
+Save-Ascii 'weapon_virion_swarm' @(
+  '...o.o...',
+  '..oPoPo..',
+  '.oPpppPo.',
+  'oPppGppPo',
+  '.oppppPo.',
+  'oPppppPo.',
+  '.oPpppo..',
+  '..oPoPo..',
+  '...o.o...'
+)
+Save-Blob 'weapon_cell_burst' 10 'g' 'G' 'd' @(@(-1.5, -1, 0.9, 'o'), @(1.5, -1, 0.9, 'o'), @(0, 1.8, 0.9, 'o'))
+Save-Blob 'proj_spore' 6 'P' 'P' 'p' @(@(0, 0, 0.9, 'G'))
+Save-Ascii 'proj_virion' @(
+  '.o.o.',
+  'oPpPo',
+  '.pGp.',
+  'oPpPo',
+  '.o.o.'
+)
+Save-Blob 'proj_burst' 5 'G' 'G' 'g' @()
+Save-Blob 'mine_toxin' 8 'd' 'g' 'd' @(@(0, 0, 1.4, 'Y'))
+
 Save-Ascii 'spawn_marker' @(
   'rr...rr',
   'rrr.rrr',

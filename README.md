@@ -17,7 +17,7 @@ Godot_v4.8-stable_mono_win64.exe --path .
 | Path | What |
 |---|---|
 | `data/*.json` | All content: weapons, enemies, bosses, waves, evolutions (level-up picks), mutations (shop items). Balance the game here. A wave with `"boss": "<id>"` is a boss wave: no timer, it ends when the boss dies. |
-| `assets/sprites/*.png` | Pixel art. Placeholders for now: replace a PNG with Aseprite/PixelLab art of the same name. |
+| `assets/sprites/*.png` | Pixel art. Placeholders for now: replace a PNG with Aseprite/PixelLab art of the same name. Sizes in `docs/art-list.md`. |
 | `assets/tiles/*.svg` | Vector map art: floor, vessel walls, drifting decor. |
 | `tools/make_placeholders.ps1` | Regenerates the placeholder sprites and holds the shared palette. |
 | `scripts/Main.cs` | Runs a game: ticks every system and switches phases (wave, evolve, shop, end). |
@@ -42,7 +42,14 @@ This plays the whole run by itself and saves screenshots:
 Godot_v4.8-stable_mono_win64_console.exe --path . -- --autotest --god --timescale=3 --shots=C:/some/folder
 ```
 
-Leave out `--god` to test dying.
+Leave out `--god` to test dying. Other options:
+
+| Option | Does |
+|---|---|
+| `--wave=5` | Start at that wave (5 = boss). |
+| `--weapons=spore_cloud,enzyme_beam:2` | Replace the starting weapon; `:N` sets the tier. |
+| `--stand` | Germ stands still so enemies walk into weapon range. |
+| `--burst=0.2` | Take 12 screenshots that far apart (game seconds), then quit. |
 
 ## Exporting
 The `data/*.json` files are not Godot resources. When creating an export preset, add `data/*.json` to **Resources → Filters to export non-resource files**.

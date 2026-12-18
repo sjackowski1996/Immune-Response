@@ -1,29 +1,66 @@
+// Weapon kinds:
+//   ranged  - shoots `count` projectiles in a `spread` (degrees) at the nearest enemy
+//   melee   - thrusts forward, hitting everything along the thrust
+//   whip    - sweeps an `arc` (degrees) in front, hitting everything it touches
+//   beam    - instant line to `range`, hits every enemy within `width` of the line
+//   lob     - throws a spore at the target that bursts into a damaging cloud
+//             (`damage` per tick every `tick` seconds for `duration`, radius `area`)
+//   mine    - drops a mine at your feet; it arms after `arm_time` and blows up on touch (radius `area`)
+//   homing  - slow projectiles that curve toward enemies (`turn` = radians per second)
+// Tiers I-IV multiply damage and attack speed (see Tiers in GameData.cs). Per-tier extras:
+//   count_per_tier, pierce_per_tier, area_per_tier (fractions round down: 0.5 = +1 every 2 tiers)
 [
   {
-    "id": "toxin_spitter",
-    "name": "Toxin Spitter",
-    "kind": "ranged",
-    "sprite": "weapon_toxin_spitter",
-    "projectile": "proj_toxin",
-    "damage": 6,
-    "cooldown": 0.85,
-    "range": 150,
-    "projectile_speed": 260,
-    "pierce": 0,
-    "knockback": 4,
-    "price": 15,
+    "id": "toxin_spitter", "name": "Toxin Spitter", "kind": "ranged",
+    "sprite": "weapon_toxin_spitter", "projectile": "proj_toxin",
+    "damage": 6, "cooldown": 0.85, "range": 150, "projectile_speed": 260,
+    "pierce": 0, "pierce_per_tier": 0.5, "knockback": 4, "price": 15,
     "desc": "Spits a glob of toxin at the nearest cell."
   },
   {
-    "id": "spike_protein",
-    "name": "Spike Protein",
-    "kind": "melee",
+    "id": "spike_protein", "name": "Spike Protein", "kind": "melee",
     "sprite": "weapon_spike_protein",
-    "damage": 12,
-    "cooldown": 1.0,
-    "range": 48,
-    "knockback": 14,
-    "price": 15,
+    "damage": 12, "cooldown": 1.0, "range": 48, "knockback": 14, "price": 15,
     "desc": "Stabs nearby cells, hitting everything in its path."
+  },
+  {
+    "id": "spore_cloud", "name": "Spore Cloud", "kind": "lob",
+    "sprite": "weapon_spore_cloud", "projectile": "proj_spore",
+    "damage": 3, "tick": 0.4, "duration": 3.0, "area": 22, "area_per_tier": 3,
+    "cooldown": 2.2, "range": 160, "count_per_tier": 0.5, "price": 22,
+    "desc": "Lobs a spore that bursts into a poison cloud. Great against crowds."
+  },
+  {
+    "id": "enzyme_beam", "name": "Enzyme Beam", "kind": "beam",
+    "sprite": "weapon_enzyme_beam",
+    "damage": 9, "cooldown": 1.3, "range": 170, "width": 5, "knockback": 3, "price": 20,
+    "desc": "A quick beam that dissolves every cell in a line."
+  },
+  {
+    "id": "toxin_mine", "name": "Toxin Mine", "kind": "mine",
+    "sprite": "weapon_toxin_mine", "projectile": "mine_toxin",
+    "damage": 20, "cooldown": 1.6, "range": 200, "area": 26, "area_per_tier": 3,
+    "arm_time": 0.4, "max_mines": 5, "count_per_tier": 1, "duration": 15, "knockback": 10, "price": 18,
+    "desc": "Drops mines where you stand. They burst when a cell touches them."
+  },
+  {
+    "id": "flagellum_whip", "name": "Flagellum Whip", "kind": "whip",
+    "sprite": "weapon_flagellum_whip",
+    "damage": 10, "cooldown": 1.2, "range": 40, "arc": 140, "knockback": 10, "price": 18,
+    "desc": "Lashes a wide arc in front of you, hitting everything it touches."
+  },
+  {
+    "id": "virion_swarm", "name": "Virion Swarm", "kind": "homing",
+    "sprite": "weapon_virion_swarm", "projectile": "proj_virion",
+    "damage": 4, "cooldown": 1.0, "range": 170, "projectile_speed": 110, "turn": 6,
+    "count": 2, "count_per_tier": 1, "spread": 70, "duration": 3.0, "knockback": 2, "price": 20,
+    "desc": "Releases little viruses that seek out cells. Strong when stacked."
+  },
+  {
+    "id": "cell_burst", "name": "Cell Burst", "kind": "ranged",
+    "sprite": "weapon_cell_burst", "projectile": "proj_burst",
+    "damage": 5, "cooldown": 1.25, "range": 80, "projectile_speed": 240,
+    "count": 5, "count_per_tier": 1, "spread": 50, "knockback": 6, "price": 20,
+    "desc": "Blasts a short-range spread of globs. Huge damage up close."
   }
 ]

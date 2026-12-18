@@ -19,6 +19,13 @@ public partial class AutoTest : Node
     float t, panelT, endT, enragedT, lungeT, relungeT;
     /// <summary>--wave=N starts the run at wave N (1-based), to test later waves and bosses quickly.</summary>
     public int StartWave;
+    /// <summary>--weapons=spore_cloud,enzyme_beam:2 replaces the starting weapon (":N" sets the tier).</summary>
+    public string[] StartWeapons;
+    /// <summary>--burst=0.15 takes 12 screenshots that far apart (game seconds) in the first wave played, then quits.</summary>
+    float burstEvery, burstT;
+    /// <summary>--stand keeps the germ still so enemies walk into weapon range (use with --god).</summary>
+    bool stand;
+    int burstN;
     readonly HashSet<string> taken = new();
     readonly List<Vector2> shots = new();
 
@@ -31,6 +38,9 @@ public partial class AutoTest : Node
         {
             if (arg == "--god") a.God = true;
             else if (arg.StartsWith("--wave=")) a.StartWave = int.Parse(arg.Substring(7)) - 1;
+            else if (arg.StartsWith("--weapons=")) a.StartWeapons = arg.Substring(10).Split(',');
+            else if (arg == "--stand") a.stand = true;
+            else if (arg.StartsWith("--burst=")) a.burstEvery = float.Parse(arg.Substring(8), System.Globalization.CultureInfo.InvariantCulture);
             else if (arg.StartsWith("--shots=")) a.shotsDir = arg.Substring(8);
             else if (arg.StartsWith("--timescale=")) Engine.TimeScale = double.Parse(arg.Substring(12), System.Globalization.CultureInfo.InvariantCulture);
         }
@@ -49,6 +59,12 @@ public partial class AutoTest : Node
             Steer(m);
             int w = m.WaveIndex + 1;
             if (m.Director.Elapsed > 8f && (w == 1 || w == 3 || w == 5)) Shot($"wave{w}");
+            if (burstEvery > 0 && burstN < 12 && m.Director.Elapsed > 12f && (burstT += dt) >= burstEvery)
+            {
+                burstT = 0;
+                Shot($"burst_w{w}_{burstN++:00}");
+                if (burstN >= 12) GetTree().Quit(); // burst mode is a quick visual check
+            }
             var boss = m.Director.Boss;
             if (m.Director.IsBossWave && m.Director.Elapsed > 1f) Shot("boss_intro");
             if (boss != null)
@@ -86,6 +102,7 @@ public partial class AutoTest : Node
 
     void Steer(Main m)
     {
+        if (stand) { Move = Vector2.Zero; return; }
         Vector2 pp = m.Player.Position;
         Vector2 v = Vector2.Zero;
         foreach (var e in m.Enemies.Active)
