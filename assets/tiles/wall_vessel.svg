@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="24" viewBox="0 0 64 24">
+  <!-- Blood vessel wall, tiles horizontally. Bottom edge faces the arena. -->
+  <rect width="64" height="24" fill="#6e1c30"/>
+  <path d="M0 5 Q8 1 16 5 T32 5 T48 5 T64 5 V24 H0Z" fill="#8c2a42"/>
+  <path d="M0 12 Q8 8 16 12 T32 12 T48 12 T64 12 V24 H0Z" fill="#a83a52"/>
+  <circle cx="10" cy="15" r="1.5" fill="#c25168"/>
+  <circle cx="42" cy="16" r="1.5" fill="#c25168"/>
+  <path d="M0 19 Q8 16 16 19 T32 19 T48 19 T64 19 V24 H0Z" fill="#241133"/>
+</svg>

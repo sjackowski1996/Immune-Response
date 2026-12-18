@@ -1,0 +1,29 @@
+[
+  {
+    "id": "toxin_spitter",
+    "name": "Toxin Spitter",
+    "kind": "ranged",
+    "sprite": "weapon_toxin_spitter",
+    "projectile": "proj_toxin",
+    "damage": 6,
+    "cooldown": 0.85,
+    "range": 150,
+    "projectile_speed": 260,
+    "pierce": 0,
+    "knockback": 4,
+    "price": 15,
+    "desc": "Spits a glob of toxin at the nearest cell."
+  },
+  {
+    "id": "spike_protein",
+    "name": "Spike Protein",
+    "kind": "melee",
+    "sprite": "weapon_spike_protein",
+    "damage": 12,
+    "cooldown": 1.0,
+    "range": 48,
+    "knockback": 14,
+    "price": 15,
+    "desc": "Stabs nearby cells, hitting everything in its path."
+  }
+]

@@ -1,0 +1,12 @@
+[
+  { "id": "thick_membrane", "name": "Thick Membrane", "effects": [ { "stat": "max_hp", "amount": 3 } ] },
+  { "id": "rapid_division", "name": "Rapid Division", "effects": [ { "stat": "attack_speed", "amount": 8 } ] },
+  { "id": "potent_toxins", "name": "Potent Toxins", "effects": [ { "stat": "damage", "amount": 8 } ] },
+  { "id": "flagella", "name": "Flagella", "effects": [ { "stat": "speed", "amount": 6 } ] },
+  { "id": "cell_wall", "name": "Cell Wall", "effects": [ { "stat": "armor", "amount": 1 } ] },
+  { "id": "self_repair", "name": "Self Repair", "effects": [ { "stat": "hp_regen", "amount": 2 } ] },
+  { "id": "chemotaxis", "name": "Chemotaxis", "effects": [ { "stat": "range", "amount": 15 } ] },
+  { "id": "nutrient_sense", "name": "Nutrient Sense", "effects": [ { "stat": "pickup_range", "amount": 20 } ] },
+  { "id": "evasive_shape", "name": "Evasive Shape", "effects": [ { "stat": "dodge", "amount": 3 } ] },
+  { "id": "lysis", "name": "Lysis", "effects": [ { "stat": "lifesteal", "amount": 3 } ] }
+]

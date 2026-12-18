@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Red blood cell, face-on. Drifts in the background. -->
+  <ellipse cx="8" cy="8" rx="7" ry="6.2" fill="#8a2236" stroke="#3d1222" stroke-width="1"/>
+  <ellipse cx="8" cy="8" rx="3.4" ry="2.8" fill="#701a2d"/>
+  <path d="M3.5 6 Q5 3.5 8 3.4" stroke="#a03246" stroke-width="1" fill="none"/>
+</svg>

@@ -1,0 +1,19 @@
+# Godot
+.godot/
+/android/
+*.translation
+
+# .NET / C#
+.mono/
+bin/
+obj/
+*.user
+.vs/
+
+# Exports
+/export/
+/builds/
+
+# OS
+Thumbs.db
+.DS_Store

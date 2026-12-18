@@ -1,0 +1,41 @@
+[
+  {
+    "id": "antibody",
+    "name": "Antibody",
+    "sprite": "antibody",
+    "behavior": "chase",
+    "hp": 4,
+    "speed": 42,
+    "damage": 1,
+    "radius": 5,
+    "biomass": 1
+  },
+  {
+    "id": "neutrophil",
+    "name": "Neutrophil",
+    "sprite": "neutrophil",
+    "behavior": "charge",
+    "hp": 9,
+    "speed": 36,
+    "damage": 2,
+    "radius": 6,
+    "biomass": 2,
+    "charge_speed": 200,
+    "charge_range": 110,
+    "windup": 0.6,
+    "charge_time": 0.45,
+    "charge_cooldown": 2.0
+  },
+  {
+    "id": "macrophage",
+    "name": "Macrophage",
+    "sprite": "macrophage",
+    "behavior": "chase",
+    "hp": 45,
+    "speed": 22,
+    "damage": 3,
+    "radius": 11,
+    "biomass": 6,
+    "knockback_resist": 0.8
+  }
+]

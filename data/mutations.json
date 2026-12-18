@@ -1,0 +1,22 @@
+[
+  { "id": "glycocalyx", "name": "Glycocalyx Coat", "price": 20,
+    "effects": [ { "stat": "armor", "amount": 2 }, { "stat": "speed", "amount": -3 } ] },
+  { "id": "quorum_sensing", "name": "Quorum Sensing", "price": 25,
+    "effects": [ { "stat": "damage", "amount": 12 } ] },
+  { "id": "endospore", "name": "Endospore", "price": 22,
+    "effects": [ { "stat": "max_hp", "amount": 8 }, { "stat": "attack_speed", "amount": -4 } ] },
+  { "id": "plasmid_swap", "name": "Plasmid Swap", "price": 24,
+    "effects": [ { "stat": "attack_speed", "amount": 12 }, { "stat": "damage", "amount": -3 } ] },
+  { "id": "siderophores", "name": "Siderophores", "price": 14,
+    "effects": [ { "stat": "pickup_range", "amount": 40 } ] },
+  { "id": "capsule", "name": "Capsule", "price": 25,
+    "effects": [ { "stat": "dodge", "amount": 6 } ] },
+  { "id": "exotoxin_gland", "name": "Exotoxin Gland", "price": 26,
+    "effects": [ { "stat": "damage", "amount": 6 }, { "stat": "range", "amount": 20 } ] },
+  { "id": "lytic_enzymes", "name": "Lytic Enzymes", "price": 22,
+    "effects": [ { "stat": "lifesteal", "amount": 5 } ] },
+  { "id": "hypermotile", "name": "Hypermotile", "price": 18,
+    "effects": [ { "stat": "speed", "amount": 10 } ] },
+  { "id": "biofilm", "name": "Biofilm", "price": 20,
+    "effects": [ { "stat": "hp_regen", "amount": 4 } ] }
+]

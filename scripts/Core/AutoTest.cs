@@ -1,0 +1,101 @@
+using Godot;
+using System.Collections.Generic;
+
+namespace ImmuneResponse;
+
+/// <summary>
+/// Development autopilot. Run the game with user args after "--":
+///   --autotest            plays itself (dodges, grabs biomass, picks evolutions, shops)
+///   --god                 player takes no damage
+///   --shots=C:/path       saves screenshots at key moments, then quits at the end screen
+///   --timescale=2         speeds the game up
+/// </summary>
+public partial class AutoTest : Node
+{
+    public Vector2 Move;
+    public bool God;
+
+    string shotsDir;
+    float t, panelT, endT;
+    readonly HashSet<string> taken = new();
+
+    public static AutoTest FromArgs()
+    {
+        var args = OS.GetCmdlineUserArgs();
+        if (System.Array.IndexOf(args, "--autotest") < 0) return null;
+        var a = new AutoTest();
+        foreach (var arg in args)
+        {
+            if (arg == "--god") a.God = true;
+            else if (arg.StartsWith("--shots=")) a.shotsDir = arg.Substring(8);
+            else if (arg.StartsWith("--timescale=")) Engine.TimeScale = double.Parse(arg.Substring(12), System.Globalization.CultureInfo.InvariantCulture);
+        }
+        return a;
+    }
+
+    public override void _Process(double delta)
+    {
+        var m = Main.I;
+        float dt = (float)delta;
+        t += dt;
+
+        if (m.Phase == Phase.Wave)
+        {
+            panelT = 0;
+            Steer(m);
+            int w = m.WaveIndex + 1;
+            if (m.Director.Elapsed > 8f && (w == 1 || w == 3 || w == 5)) Shot($"wave{w}");
+            return;
+        }
+
+        Move = Vector2.Zero;
+        panelT += dt;
+        if (m.Phase == Phase.Victory || m.Phase == Phase.GameOver)
+        {
+            endT += dt;
+            if (endT > 0.5f) Shot(m.Phase == Phase.Victory ? "victory" : "gameover");
+            if (endT > 1.2f) GetTree().Quit();
+            return;
+        }
+
+        string name = $"{(m.Phase == Phase.Shop ? "shop" : "evolve")}_w{m.WaveIndex + 1}";
+        if (panelT > 0.4f) Shot(name);
+        if (panelT > 0.8f)
+        {
+            panelT = 0.5f;
+            m.Panel?.AutoAct();
+        }
+    }
+
+    void Steer(Main m)
+    {
+        Vector2 pp = m.Player.Position;
+        Vector2 v = Vector2.Zero;
+        foreach (var e in m.Enemies.Active)
+        {
+            Vector2 d = pp - e.Pos;
+            float l = d.Length();
+            if (l < 110f && l > 0.1f) v += d / (l * l) * 90f;
+        }
+        float best = 220f * 220f;
+        Vector2? target = null;
+        foreach (var p in m.Pickups.Active)
+        {
+            float d = pp.DistanceSquaredTo(p.Pos);
+            if (d < best) { best = d; target = p.Pos; }
+        }
+        if (target.HasValue) v += (target.Value - pp).Normalized() * 0.5f;
+        v += (m.ArenaRect.GetCenter() - pp) / 500f;
+        v += new Vector2(Mathf.Cos(t * 0.7f), Mathf.Sin(t * 0.9f)) * 0.25f;
+        Move = v.Length() > 1f ? v.Normalized() : v;
+    }
+
+    void Shot(string name)
+    {
+        if (shotsDir == null || !taken.Add(name)) return;
+        var img = GetViewport().GetTexture().GetImage();
+        string path = $"{shotsDir}/{name}.png";
+        img.SavePng(path);
+        GD.Print($"[autotest] saved {path}");
+    }
+}
