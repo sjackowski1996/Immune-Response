@@ -17,11 +17,18 @@ public partial class WaveDirector : Node2D
     const float MarkerTime = 0.9f;
     const float SafeDistance = 150f;
 
+    const float BossIntroTime = 2.5f;
+    const float BossOutroTime = 1.8f;
+
     public WaveDef Wave;
     public float Elapsed;
     public bool Running;
-    public float TimeLeft => Wave == null ? 0 : Mathf.Max(0, Wave.Duration - Elapsed);
-    public bool Done => Running && Elapsed >= Wave.Duration;
+    public BossBrain Boss;
+    public bool IsBossWave => Wave?.Boss != null;
+    public float TimeLeft => Wave == null || IsBossWave ? 0 : Mathf.Max(0, Wave.Duration - Elapsed);
+    public bool Done => Running && (IsBossWave
+        ? Boss != null && Boss.Dead && Boss.DeadTime >= BossOutroTime
+        : Elapsed >= Wave.Duration);
 
     float spawnTimer;
     readonly List<Marker> markers = new();
@@ -33,6 +40,11 @@ public partial class WaveDirector : Node2D
         Elapsed = 0;
         spawnTimer = 0.4f;
         Running = true;
+        if (IsBossWave)
+        {
+            spawnTimer = BossIntroTime + 1.5f;
+            Main.I.Hud.Banner($"WARNING: {GameData.Bosses[wave.Boss].Name} approaching", BossIntroTime);
+        }
     }
 
     public void Stop()
@@ -40,14 +52,48 @@ public partial class WaveDirector : Node2D
         Running = false;
         foreach (var m in markers) Release(m.Spr);
         markers.Clear();
+        if (Boss != null) { Boss.QueueFree(); Boss = null; }
+    }
+
+    /// <summary>Spawns one enemy at a spot after the usual blinking warning (used by boss summons).</summary>
+    public void QueueSpawn(EnemyDef def, Vector2 pos)
+    {
+        var main = Main.I;
+        if (main.Enemies.Active.Count + markers.Count >= Wave.MaxAlive) return;
+        var area = main.ArenaRect.Grow(-12);
+        pos = pos.Clamp(area.Position, area.End);
+        Sprite2D s = pool.Count > 0 ? pool.Pop() : NewSprite();
+        s.Visible = true;
+        s.Position = pos;
+        markers.Add(new Marker { Pos = pos, Def = def, T = MarkerTime, Spr = s });
+    }
+
+    void SpawnBoss()
+    {
+        var main = Main.I;
+        var def = GameData.Bosses[Wave.Boss];
+        var area = main.ArenaRect.Grow(-def.Radius - 16);
+        // Far from the player so the entrance is readable.
+        Vector2 pos = RandomPoint(area);
+        for (int tries = 0; tries < 20 && pos.DistanceTo(main.Player.Position) < 240f; tries++)
+            pos = RandomPoint(area);
+        var body = main.Enemies.Spawn(def, pos, 1f, Wave.DmgMult);
+        Boss = new BossBrain();
+        AddChild(Boss);
+        Boss.Attach(body);
+        main.Shake(5f);
+        for (int i = 0; i < 3; i++) main.Fx.Ring(pos, def.Radius + 4 + i * 8, new Color("#ff4a5a"));
     }
 
     public void Tick(float dt)
     {
         if (!Running) return;
         Elapsed += dt;
+        if (IsBossWave && Boss == null && Elapsed >= BossIntroTime) SpawnBoss();
+
         spawnTimer -= dt;
-        if (spawnTimer <= 0 && Elapsed < Wave.Duration - 1.5f)
+        bool spawning = IsBossWave ? Boss == null || !Boss.Dead : Elapsed < Wave.Duration - 1.5f;
+        if (spawnTimer <= 0 && spawning)
         {
             spawnTimer = Wave.SpawnInterval;
             SpawnGroup();
@@ -59,7 +105,7 @@ public partial class WaveDirector : Node2D
             m.T -= dt;
             m.Spr.Modulate = new Color(1, 1, 1, ((int)(m.T * 12) % 2 == 0) ? 1f : 0.35f);
             if (m.T > 0) continue;
-            Main.I.Enemies.Spawn(m.Def, m.Pos, Wave.HpMult, Wave.DmgMult);
+            if (Boss == null || !Boss.Dead) Main.I.Enemies.Spawn(m.Def, m.Pos, Wave.HpMult, Wave.DmgMult);
             Release(m.Spr);
             markers.RemoveAt(i);
         }

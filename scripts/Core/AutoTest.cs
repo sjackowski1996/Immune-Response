@@ -16,8 +16,9 @@ public partial class AutoTest : Node
     public bool God;
 
     string shotsDir;
-    float t, panelT, endT;
+    float t, panelT, endT, enragedT, lungeT;
     readonly HashSet<string> taken = new();
+    readonly List<Vector2> shots = new();
 
     public static AutoTest FromArgs()
     {
@@ -45,6 +46,16 @@ public partial class AutoTest : Node
             Steer(m);
             int w = m.WaveIndex + 1;
             if (m.Director.Elapsed > 8f && (w == 1 || w == 3 || w == 5)) Shot($"wave{w}");
+            var boss = m.Director.Boss;
+            if (m.Director.IsBossWave && m.Director.Elapsed > 1f) Shot("boss_intro");
+            if (boss != null)
+            {
+                // The viewport image is from the previous frame, so wait a moment before each shot.
+                lungeT = boss.Telegraphing ? lungeT + dt : 0;
+                if (lungeT > 0.3f) Shot("boss_lunge");
+                if (boss.Enraged) { enragedT += dt; if (enragedT > 1.5f) Shot("boss_enraged"); }
+                if (boss.Dead && boss.DeadTime > 0.4f) Shot("boss_dead");
+            }
             return;
         }
 
@@ -75,7 +86,16 @@ public partial class AutoTest : Node
         {
             Vector2 d = pp - e.Pos;
             float l = d.Length();
-            if (l < 110f && l > 0.1f) v += d / (l * l) * 90f;
+            float reach = e.Brain != null ? 170f : 110f;
+            float weight = e.Brain != null ? 600f : 90f;
+            if (l < reach && l > 0.1f) v += d / (l * l) * weight;
+        }
+        m.Projectiles.HostilePositions(shots);
+        foreach (var s in shots)
+        {
+            Vector2 d = pp - s;
+            float l = d.Length();
+            if (l < 40f && l > 0.1f) v += d / (l * l) * 40f;
         }
         float best = 220f * 220f;
         Vector2? target = null;

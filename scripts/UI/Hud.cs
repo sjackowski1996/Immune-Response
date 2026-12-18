@@ -6,9 +6,10 @@ namespace ImmuneResponse;
 public partial class Hud : CanvasLayer
 {
     Control root, overlay;
-    VBoxContainer left, top;
-    ProgressBar hpBar, xpBar;
-    Label hpText, levelText, biomassText, waveText, timerText;
+    VBoxContainer left, top, bossBox;
+    ProgressBar hpBar, xpBar, bossBar;
+    Label hpText, levelText, biomassText, waveText, timerText, bossName, banner;
+    float bannerT;
 
     public override void _Ready()
     {
@@ -58,7 +59,26 @@ public partial class Hud : CanvasLayer
         timerText.AddThemeConstantOverride("outline_size", 4);
         top.AddChild(waveText);
         top.AddChild(timerText);
+
+        // Boss health: name over a wide bar, shown in place of the timer.
+        bossBox = new VBoxContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        bossBox.AddThemeConstantOverride("separation", 1);
+        bossName = UiKit.Label("", 10, UiKit.Ink, HorizontalAlignment.Center);
+        bossName.AddThemeConstantOverride("outline_size", 4);
+        bossBar = Bar(new Vector2(240, 8), UiKit.Red);
+        bossBar.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
+        bossBox.AddChild(bossName);
+        bossBox.AddChild(bossBar);
+        top.AddChild(bossBox);
         root.AddChild(top);
+
+        banner = UiKit.Label("", 16, UiKit.Red, HorizontalAlignment.Center);
+        banner.AddThemeConstantOverride("outline_size", 6);
+        banner.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
+        banner.GrowHorizontal = Control.GrowDirection.Both;
+        banner.OffsetTop = -70;
+        banner.Visible = false;
+        root.AddChild(banner);
 
         overlay = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         overlay.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -86,6 +106,21 @@ public partial class Hud : CanvasLayer
 
     public void ClearPanel() => UiKit.ClearChildren(overlay);
 
+    /// <summary>Big blinking message in the middle of the screen.</summary>
+    public void Banner(string text, float seconds, Color? color = null)
+    {
+        banner.Text = text;
+        banner.AddThemeColorOverride("font_color", color ?? UiKit.Red);
+        bannerT = seconds;
+    }
+
+    public override void _Process(double delta)
+    {
+        bannerT -= (float)delta;
+        banner.Visible = bannerT > 0 && Main.I.Phase == Phase.Wave;
+        if (banner.Visible) banner.Modulate = new Color(1, 1, 1, ((int)(bannerT * 4) % 2 == 0) ? 1f : 0.55f);
+    }
+
     public void Refresh()
     {
         var m = Main.I;
@@ -100,8 +135,20 @@ public partial class Hud : CanvasLayer
         xpBar.Value = m.Xp;
         levelText.Text = $"LV {m.Level}";
         biomassText.Text = m.Biomass.ToString();
-        waveText.Text = $"Wave {m.WaveIndex + 1} / {m.WaveCount}";
-        timerText.Text = m.Phase == Phase.Wave ? Mathf.CeilToInt(m.Director.TimeLeft).ToString() : "";
-        timerText.AddThemeColorOverride("font_color", m.Director.TimeLeft <= 5 ? UiKit.Red : UiKit.Ink);
+        var d = m.Director;
+        waveText.Text = d.IsBossWave ? $"Wave {m.WaveIndex + 1} / {m.WaveCount}  -  BOSS" : $"Wave {m.WaveIndex + 1} / {m.WaveCount}";
+        timerText.Visible = !d.IsBossWave;
+        timerText.Text = Mathf.CeilToInt(d.TimeLeft).ToString();
+        timerText.AddThemeColorOverride("font_color", d.TimeLeft <= 5 ? UiKit.Red : UiKit.Ink);
+
+        var boss = d.Boss;
+        bossBox.Visible = boss != null;
+        if (boss != null)
+        {
+            bossName.Text = boss.Enraged ? $"{boss.Def.Name}  (ENRAGED)" : boss.Def.Name;
+            bossName.AddThemeColorOverride("font_color", boss.Enraged ? UiKit.Red : UiKit.Ink);
+            bossBar.MaxValue = boss.Body.MaxHp;
+            bossBar.Value = boss.Dead ? 0 : Mathf.Max(0, boss.Body.Hp);
+        }
     }
 }

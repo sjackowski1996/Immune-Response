@@ -27,8 +27,24 @@ public class EnemyDef
     public float ChargeSpeed, ChargeRange, Windup, ChargeTime, ChargeCooldown;
 }
 
+/// <summary>A boss is an enemy with an attack pattern. Tuning lives in data/bosses.json.</summary>
+public class BossDef : EnemyDef
+{
+    public string[] Pattern = { "lunge", "burst", "lunge", "summon" };
+    public float PursueTime = 2.4f, RestTime = 0.7f;
+    public float LungeWindup, LungeSpeed, LungeTime, LungeMaxDistance = 260;
+    public float BurstWindup, BurstSpeed, BurstDamage;
+    public int BurstCount = 16;
+    public float SummonWindup;
+    public string SummonEnemy = "antibody";
+    public int[] SummonCount = { 4, 6 };
+    public float Phase2At = 0.5f, Phase2SpeedMult = 1.35f, Phase2RestMult = 0.6f;
+}
+
 public class WaveDef
 {
+    /// <summary>Boss id. A boss wave has no timer: it ends when the boss dies.</summary>
+    public string Boss;
     public float Duration, SpawnInterval, HpMult = 1, DmgMult = 1;
     public int[] GroupSize = { 1, 1 };
     public int MaxAlive = 150;
@@ -48,6 +64,7 @@ public static class GameData
 {
     public static Dictionary<string, WeaponDef> Weapons;
     public static Dictionary<string, EnemyDef> Enemies;
+    public static Dictionary<string, BossDef> Bosses;
     public static List<WaveDef> Waves;
     public static List<UpgradeDef> Evolutions;
     public static List<UpgradeDef> Mutations;
@@ -67,6 +84,7 @@ public static class GameData
         if (Weapons != null) return;
         Weapons = Read<List<WeaponDef>>("weapons").ToDictionary(w => w.Id);
         Enemies = Read<List<EnemyDef>>("enemies").ToDictionary(e => e.Id);
+        Bosses = Read<List<BossDef>>("bosses").ToDictionary(b => b.Id);
         Waves = Read<List<WaveDef>>("waves");
         Evolutions = Read<List<UpgradeDef>>("evolutions");
         Mutations = Read<List<UpgradeDef>>("mutations");

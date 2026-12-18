@@ -17,6 +17,7 @@ $pal['w'] = '#f2f4ff'  # immune white
 $pal['b'] = '#9cc4ff'  # immune pale blue
 $pal['B'] = '#6a86d8'  # immune mid blue
 $pal['c'] = '#bfe6ff'  # immune cyan
+$pal['N'] = '#3c4a9a'  # immune nucleus edge (dark blue)
 $pal['y'] = '#b6f03c'  # biomass
 $pal['Y'] = '#eaff9a'  # biomass highlight
 $pal['r'] = '#ff4a5a'  # danger red
@@ -73,7 +74,39 @@ Save-Ascii 'antibody' @(
 Save-Blob 'neutrophil' 14 'w' 'w' 'c' @(@(-2, -1, 1.6, 'B'), @(1, -2, 1.5, 'B'), @(0.5, 1.5, 1.6, 'B'))
 Save-Blob 'macrophage' 24 'c' 'w' 'b' @(@(0, 0, 4.2, 'B'), @(-6, 4, 1.4, 'b'), @(5, -6, 1.2, 'b'), @(6, 3, 1.0, 'b'))
 
+# Boss: wobbly-edged giant white blood cell with a lobed nucleus and granules.
+function Save-Leukocyte($name, $size) {
+  $bmp = New-Object System.Drawing.Bitmap $size, $size
+  $c = ($size - 1) / 2.0; $Rb = $size / 2.0
+  $lobes = @(@(-7, -3, 5.0), @(1, -7, 4.6), @(7, 0, 4.8), @(1, 6, 4.4), @(-5, 5, 3.6))
+  $granules = @(@(-13, -9), @(-15, 2), @(-10, 11), @(-2, 15), @(9, 12), @(14, 6), @(13, -7), @(7, -14), @(-4, -15), @(-12, -2), @(10, -10), @(4, 13))
+  for ($y = 0; $y -lt $size; $y++) { for ($x = 0; $x -lt $size; $x++) {
+    $dx = $x - $c; $dy = $y - $c; $d = [Math]::Sqrt($dx*$dx + $dy*$dy)
+    $th = [Math]::Atan2($dy, $dx)
+    $R = $Rb * (0.9 + 0.06 * [Math]::Sin(5 * $th + 0.7) + 0.035 * [Math]::Sin(3 * $th + 2.1))
+    if ($d -gt $R - 0.3) { continue }
+    $k = 'c'
+    if ($d -gt $R - 1.3) { $k = 'o' }
+    elseif (($dx + $dy) -gt $R * 0.8) { $k = 'b' }
+    elseif (($dx + $dy) -lt -$R * 0.85) { $k = 'w' }
+    if ($k -ne 'o') {
+      $inOuter = $false; $inInner = $false
+      foreach ($l in $lobes) {
+        $ld = [Math]::Sqrt(($dx - $l[0]) * ($dx - $l[0]) + ($dy - $l[1]) * ($dy - $l[1]))
+        if ($ld -le $l[2]) { $inOuter = $true }
+        if ($ld -le $l[2] - 1.2) { $inInner = $true }
+      }
+      if ($inInner) { $k = 'B' } elseif ($inOuter) { $k = 'N' }
+      else { foreach ($g in $granules) { if ([Math]::Abs($dx - $g[0]) -lt 1 -and [Math]::Abs($dy - $g[1]) -lt 1) { $k = 'b' } } }
+    }
+    $bmp.SetPixel($x, $y, (C $k))
+  } }
+  $bmp.Save((Join-Path $out "$name.png"), [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
+}
+Save-Leukocyte 'giant_leukocyte' 48
+
 # Pickups, projectiles, weapons, markers
+Save-Blob 'proj_antibody' 7 'w' 'w' 'b' @(@(0, 0, 1.3, 'r'))
 Save-Blob 'biomass' 7 'y' 'Y' 'y' @()
 Save-Blob 'proj_toxin' 6 'G' 'G' 'g' @(@(0, 0, 1.0, 'p'))
 Save-Blob 'weapon_toxin_spitter' 9 'g' 'G' 'd' @(@(2, 0, 1.4, 'o'))

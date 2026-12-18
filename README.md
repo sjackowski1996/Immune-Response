@@ -16,7 +16,7 @@ Godot_v4.8-stable_mono_win64.exe --path .
 ## Layout
 | Path | What |
 |---|---|
-| `data/*.json` | All content: weapons, enemies, waves, evolutions (level-up picks), mutations (shop items). Balance the game here. |
+| `data/*.json` | All content: weapons, enemies, bosses, waves, evolutions (level-up picks), mutations (shop items). Balance the game here. A wave with `"boss": "<id>"` is a boss wave: no timer, it ends when the boss dies. |
 | `assets/sprites/*.png` | Pixel art. Placeholders for now: replace a PNG with Aseprite/PixelLab art of the same name. |
 | `assets/tiles/*.svg` | Vector map art: floor, vessel walls, drifting decor. |
 | `tools/make_placeholders.ps1` | Regenerates the placeholder sprites and holds the shared palette. |

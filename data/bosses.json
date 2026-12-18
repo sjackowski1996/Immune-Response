@@ -1,0 +1,41 @@
+[
+  {
+    "id": "giant_leukocyte",
+    "name": "Giant Leukocyte",
+    "sprite": "giant_leukocyte",
+    "behavior": "boss",
+    "hp": 800,
+    "speed": 28,
+    "damage": 4,
+    "radius": 20,
+    "knockback_resist": 1.0,
+    "biomass": 60,
+
+    // Pattern: pursue for pursue_time, then the next attack in the cycle, then rest_time.
+    "pattern": ["lunge", "burst", "lunge", "summon"],
+    "pursue_time": 2.4,
+    "rest_time": 0.7,
+
+    // Pseudopod Lunge: a red lane shows where it will surge.
+    "lunge_windup": 0.85,
+    "lunge_speed": 300,
+    "lunge_time": 0.55,
+    "lunge_max_distance": 260,
+
+    // Antibody Burst: a ring of slow projectiles.
+    "burst_windup": 0.6,
+    "burst_count": 16,
+    "burst_speed": 75,
+    "burst_damage": 2,
+
+    // Call for Backup
+    "summon_windup": 0.7,
+    "summon_enemy": "antibody",
+    "summon_count": [4, 6],
+
+    // Phase 2 below this HP fraction: faster, shorter rests, double ring.
+    "phase2_at": 0.5,
+    "phase2_speed_mult": 1.35,
+    "phase2_rest_mult": 0.6
+  }
+]

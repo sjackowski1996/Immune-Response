@@ -9,8 +9,9 @@ public class Enemy
     public Sprite2D Spr;
     public Vector2 Pos, Knock, ChargeDir;
     public float Hp, MaxHp, Dmg, Flash, Wobble, Timer;
-    public int State; // charge AI: 0 approach, 1 windup, 2 charging
+    public int State; // charge AI: 0 approach, 1 windup, 2 charging (bosses use 1 for any windup)
     public bool Alive;
+    public BossBrain Brain; // set for bosses only
 }
 
 /// <summary>
@@ -25,7 +26,7 @@ public partial class EnemyManager : Node2D
     readonly Dictionary<long, List<Enemy>> grid = new();
     readonly Stack<List<Enemy>> listPool = new();
     const float Cell = 32f;
-    const float MaxRadius = 12f;
+    const float MaxRadius = 22f; // largest enemy radius (bosses), used to widen hit queries
 
     static long CellKey(int x, int y) => ((long)x << 32) ^ (uint)y;
     static int CellOf(float v) => Mathf.FloorToInt(v / Cell);
@@ -93,7 +94,9 @@ public partial class EnemyManager : Node2D
             float dist = to.Length();
             Vector2 dir = dist > 0.01f ? to / dist : Vector2.Zero;
 
-            Vector2 move = e.Def.Behavior == "charge" ? ChargeAI(e, dir, dist, dt) : dir * e.Def.Speed;
+            Vector2 move = e.Brain != null ? e.Brain.Move(e, dir, dist, dt)
+                : e.Def.Behavior == "charge" ? ChargeAI(e, dir, dist, dt)
+                : dir * e.Def.Speed;
 
             // Soft separation so swarms spread out instead of stacking.
             Vector2 sep = Vector2.Zero;
@@ -115,6 +118,7 @@ public partial class EnemyManager : Node2D
                 }
             }
 
+            if (e.Brain != null) sep *= 0.05f; // small fry barely nudge a boss
             e.Pos += (move + e.Knock) * dt + sep * 0.35f;
             e.Knock = e.Knock.Lerp(Vector2.Zero, Mathf.Min(1f, 10f * dt));
             var r = arena.Grow(-e.Def.Radius);
@@ -204,6 +208,7 @@ public partial class EnemyManager : Node2D
         e.Alive = false;
         Release(e.Spr);
         Main.I.OnEnemyKilled(e);
+        e.Brain?.OnDeath();
         return true;
     }
 
