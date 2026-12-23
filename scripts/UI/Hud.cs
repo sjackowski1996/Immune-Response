@@ -105,6 +105,9 @@ public partial class Hud : CanvasLayer
         overlay.AddChild(panel);
     }
 
+    /// <summary>Hides the open shop or evolution panel while the pause menu is up.</summary>
+    public void SetPanelVisible(bool on) => overlay.Visible = on;
+
     public void ClearPanel() => UiKit.ClearChildren(overlay);
 
     /// <summary>Big blinking message in the middle of the screen.</summary>

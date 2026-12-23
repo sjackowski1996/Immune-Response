@@ -105,6 +105,37 @@ public static class UiKit
         return b;
     }
 
+    /// <summary>A larger button for menus.</summary>
+    public static Button MenuButton(string text, System.Action onPress, int size = 13)
+    {
+        var b = Button(text, onPress, size);
+        b.CustomMinimumSize = new Vector2(0, size + 15);
+        return b;
+    }
+
+    /// <summary>A menu button that asks once more before throwing the run away.</summary>
+    public static Button ConfirmButton(string text, System.Action onConfirm)
+    {
+        bool armed = false;
+        Button b = null;
+        b = MenuButton(text, () =>
+        {
+            if (armed) { onConfirm(); return; }
+            armed = true;
+            b.Text = "Sure? You lose this run";
+            b.AddThemeColorOverride("font_color", Red);
+            b.AddThemeColorOverride("font_focus_color", Red);
+            b.AddThemeColorOverride("font_hover_color", Red);
+        });
+        b.FocusExited += () =>
+        {
+            armed = false;
+            b.Text = text;
+            foreach (var c in new[] { "font_color", "font_focus_color", "font_hover_color" }) b.RemoveThemeColorOverride(c);
+        };
+        return b;
+    }
+
     /// <summary>One line per stat change, green for buffs and red for drawbacks.</summary>
     public static VBoxContainer Effects(List<StatMod> mods, int size = 9)
     {

@@ -17,6 +17,7 @@ The game's look is thick-ink cartoon art. Sprites live in `assets/cartoon/` and 
 | `antibody`, `neutrophil`, `macrophage`, `giant_leukocyte` | Enemies and the boss. | `enemies.py` |
 | `weapon_*` | The 8 weapons, also used as shop icons. Hand positions are in `Art.cs`. | `weapons.py` |
 | `proj_*`, `mine_toxin` | Shots and mines. `proj_antibody` is the boss's shot: keep its red centre so it reads as dangerous. | `export_sprites.py` |
+| `title_logo`, `title_germ`, `title_boss` | Title screen art, shown large at its own size (5 texture pixels per unit). | `export_title.py` |
 | `biomass`, `spawn_marker` | Currency drop and the blinking spawn warning. | `export_sprites.py` |
 
 **Adding a shop mutation:** add it to `data/mutations.json`, draw it in `items.py` (`WEARABLES` and `ICONS`), add its id to

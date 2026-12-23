@@ -32,7 +32,10 @@ public partial class EndPanel : Control, IAutoPanel
 
         var again = UiKit.Button("Infect again", () => GetTree().ReloadCurrentScene(), 12);
         again.CustomMinimumSize = new Vector2(0, 26);
-        box.AddChild(again);
+        box.AddChild(UiKit.Primary(again));
+        var title2 = UiKit.Button("Title screen", () => GetTree().ChangeSceneToFile(Title.ScenePath), 12);
+        title2.CustomMinimumSize = new Vector2(0, 26);
+        box.AddChild(title2);
         again.CallDeferred(Control.MethodName.GrabFocus);
     }
 

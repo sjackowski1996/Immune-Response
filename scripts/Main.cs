@@ -34,7 +34,6 @@ public partial class Main : Node2D
     public IAutoPanel Panel;
 
     float shake;
-    static bool startedFullscreen;
 
     public override void _Ready()
     {
@@ -79,11 +78,8 @@ public partial class Main : Node2D
 
         Auto = AutoTest.FromArgs();
         if (Auto != null) AddChild(Auto);
-        else if (!startedFullscreen)
-        {
-            startedFullscreen = true; // once, so restarting a run keeps the window as the player left it
-            DisplayServer.WindowSetMode(DisplayServer.WindowMode.Fullscreen);
-        }
+        Settings.Start(Auto == null); // already done by the title screen, unless this scene was run on its own
+        AddChild(new WindowKeys());
         if (Auto != null) foreach (var id in Auto.StartWorn) Player.Wear(id);
         if (Auto?.StartWeapons != null)
         {
@@ -130,24 +126,38 @@ public partial class Main : Node2D
         Hud.Refresh();
     }
 
-    public override void _UnhandledKeyInput(InputEvent ev)
+    public override void _UnhandledInput(InputEvent ev)
     {
-        if (ev is not InputEventKey { Pressed: true, Echo: false } k) return;
-        bool full = DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Fullscreen;
-        if (k.Keycode == Key.F11 || (k.Keycode == Key.Escape && full)) // Esc only leaves fullscreen
-        {
-            DisplayServer.WindowSetMode(full ? DisplayServer.WindowMode.Windowed : DisplayServer.WindowMode.Fullscreen);
-        }
+        if (!ev.IsActionPressed("pause")) return;
+        GetViewport().SetInputAsHandled();
+        Pause();
     }
 
-    public void Shake(float amount) => shake = Mathf.Max(shake, amount);
+    public override void _Notification(int what)
+    {
+        // Alt-tabbing away mid-wave pauses, so nobody comes back to a dead germ.
+        // Deferred: the scene tree refuses new children while it is sending a notification.
+        if (what == NotificationApplicationFocusOut && Phase == Phase.Wave && Auto == null)
+            Callable.From(Pause).CallDeferred();
+    }
+
+    void Pause()
+    {
+        if (!IsInsideTree() || GetTree().Paused || Phase is Phase.GameOver or Phase.Victory) return;
+        AddChild(new PauseMenu());
+    }
+
+    public void Shake(float amount)
+    {
+        if (Settings.ScreenShake) shake = Mathf.Max(shake, amount);
+    }
 
     // ---- Combat hooks ----
 
     public void DealDamage(Enemy e, float dmg, Vector2 dir, float knock)
     {
         if (!e.Alive) return;
-        Fx.Text(e.Pos, Mathf.RoundToInt(dmg).ToString(), Colors.White);
+        if (Settings.DamageNumbers) Fx.Text(e.Pos, Mathf.RoundToInt(dmg).ToString(), Colors.White);
         Enemies.Damage(e, dmg, dir, knock);
         if (Rng.NextDouble() * 100 < Player.Stats["lifesteal"]) Player.Heal(1);
     }

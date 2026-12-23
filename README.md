@@ -13,7 +13,7 @@ Godot_v4.8-stable_mono_win64.exe --path .
 
 **Controls:** WASD, arrow keys, or a gamepad's left stick or d-pad to move. Weapons fire on their own. Menus work with mouse, keyboard or gamepad.
 
-**F11** toggles fullscreen and **Esc** leaves it.
+**Esc**, **P** or the gamepad's Start button pauses, and so does switching to another window mid-wave. **F11** toggles fullscreen. Options are saved to `user://settings.cfg`.
 
 ## Art
 The game uses the cartoon sprites in `assets/cartoon/`, drawn by the Blender Grease Pencil scripts in `tools/concept_art/`. To change one, edit its drawing and re-export everything:
@@ -21,6 +21,8 @@ The game uses the cartoon sprites in `assets/cartoon/`, drawn by the Blender Gre
 ```
 blender -b --factory-startup --python tools/concept_art/export_sprites.py
 ```
+
+The title screen art (logo, large germ and boss) is exported by `tools/concept_art/export_title.py`, run the same way.
 
 For a brand-new sprite, turn on **Mipmaps > Generate** in its Godot import settings. Sizes and naming are in `docs/art-list.md`, and the design sheets are in `docs/concepts/`.
 
@@ -37,7 +39,8 @@ Game logic runs in 640 x 360 units, but everything is drawn at the window's full
 | `scripts/Main.cs` | Runs a game: ticks every system and switches phases (wave, evolve, shop, end). |
 | `scripts/Entities/` | Player, enemies (pooled, one loop, spatial grid), weapons, projectiles, pickups. |
 | `scripts/World/` | Arena (map), wave director (spawning), Fx (damage numbers, pop rings). |
-| `scripts/UI/` | HUD, evolution picker, shop, end screen. |
+| `scenes/Title.tscn` | First scene: the title screen, which loads `scenes/Main.tscn` on Play. |
+| `scripts/UI/` | Title screen, pause menu, settings, HUD, evolution picker, shop, end screen. |
 
 ## Palette
 | Use | Colours |
@@ -65,6 +68,7 @@ Leave out `--god` to test dying. Other options:
 | `--stand` | Germ stands still so enemies walk into weapon range. |
 | `--worn=capsule,endospore` | Start with those mutations worn (looks only). |
 | `--pixel` | Use the old pixel placeholders (also works without `--autotest`). |
+| `--windowed` | Start in a window without changing the saved option (works without `--autotest`). |
 | `--burst=0.2` | Take 12 screenshots that far apart (game seconds), then quit. |
 
 ## Exporting
