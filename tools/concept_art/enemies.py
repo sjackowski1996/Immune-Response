@@ -75,11 +75,42 @@ def antibody(pen):
     pen.outline(mouth, 0.026, heavy=0.1)
 
 
-def neutrophil(pen):
-    """Charger: leaning in, gritted teeth, three-lobed brain."""
-    for y, ln in ((0.42, 0.42), (0.02, 0.58), (-0.40, 0.40)):  # rush lines trailing behind
-        pen.line([(1.16, y), (1.16 + ln, y + 0.03)], 0.040, CELL_DK, taper=(1, 0.2), sub=0)
-    body = polar(lambda a: 0.98 + 0.022 * math.sin(7 * a) + 0.02 * math.sin(3 * a + 1), 96, 1.04, 0.95)
+# Neutrophil spikes: (angle on the body, length, base width, how far it sweeps back). He faces left.
+SPIKES = {
+    "swept": [(120, 0.46, 0.46, 0.7), (-60, 0.44, 0.44, 0.7), (88, 0.62, 0.52, 0.7), (-28, 0.58, 0.50, 0.6),
+              (54, 0.74, 0.54, 0.6), (4, 0.68, 0.52, 0.4), (28, 0.80, 0.56, 0.4)],
+    "burr": [(8 + i * 30, 0.46 if i % 2 else 0.34, 0.46, 0.0) for i in range(12)],
+    "horns": [(154, 0.58, 0.56, 0.0), (108, 0.74, 0.62, 0.0), (58, 0.74, 0.62, 0.0), (12, 0.66, 0.58, 0.0),
+              (-34, 0.54, 0.54, 0.0), (206, 0.48, 0.50, 0.0)],
+}
+
+
+def spike(pen, deg, length, width, sweep, color, shade):
+    """Cone rooted inside the body, so the body outline covers its base."""
+    a = math.radians(deg)
+    bx, by = 0.93 * math.cos(a), 0.87 * math.sin(a)
+    dx, dy = math.cos(a) + sweep, math.sin(a)
+    n = math.hypot(dx, dy)
+    dx, dy = dx / n, dy / n
+    nx, ny = -math.sin(a) * width / 2, math.cos(a) * width / 2
+    tip = (bx + dx * (length + 0.06), by + dy * (length + 0.06))
+    p, q = (bx + nx, by + ny), (bx - nx, by - ny)
+    pen.fill([p, tip, q], color)
+    pen.fill([(bx, by), tip, p if ny < 0 else q], shade)
+    pen.line([p, tip], 0.036, taper=(1, 0.9), sub=0)
+    pen.line([tip, q], 0.036, taper=(0.9, 1), sub=0)
+
+
+def neutrophil(pen, spikes=None):
+    """Charger: leaning in, gritted teeth, three-lobed brain. spikes: a SPIKES style, or None for the plain one."""
+    if spikes:
+        colors = {"swept": (NUC_LT, NUC), "burr": (CELL_LT, CELL_DK), "horns": ("#f3e2c4", "#c9a57c")}[spikes]
+        for s in SPIKES[spikes]:
+            spike(pen, *s, *colors)
+    else:
+        for y, ln in ((0.42, 0.42), (0.02, 0.58), (-0.40, 0.40)):  # rush lines trailing behind
+            pen.line([(1.16, y), (1.16 + ln, y + 0.03)], 0.040, CELL_DK, taper=(1, 0.2), sub=0)
+    body = ellipse(0, 0, 1.0, 0.94, 96) if spikes else polar(lambda a: 0.98 + 0.022 * math.sin(7 * a) + 0.02 * math.sin(3 * a + 1), 96, 1.04, 0.95)
     pen.fill(body, CELL)
     pen.crescent(body, -45, 105, 0.17, CELL_DK)
     nucleus(pen, [(-0.44, 0.56, 0.17), (0.00, 0.68, 0.19), (0.42, 0.54, 0.17)])
