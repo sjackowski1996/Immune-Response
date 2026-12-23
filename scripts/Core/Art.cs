@@ -17,9 +17,6 @@ public static class Art
     /// <summary>Multiply every sprite scale by this so both styles come out at the right size.</summary>
     public static float Scale => Cartoon ? 1f / TexelsPerUnit : 1f;
 
-    const int TileScale = 4;
-    static readonly Dictionary<string, Texture2D> tiles = new();
-
     /// <summary>Where a hand holds each weapon, in game units from the sprite centre (GRIP x 7.5 in weapons.py, y down).</summary>
     static readonly Dictionary<string, Vector2> grips = new()
     {
@@ -42,19 +39,4 @@ public static class Art
         s.TextureFilter = Cartoon ? CanvasItem.TextureFilterEnum.LinearWithMipmaps : CanvasItem.TextureFilterEnum.Nearest;
         s.Scale = new Vector2(Scale, Scale);
     }
-
-    /// <summary>A map SVG. In cartoon mode it is redrawn at 4x so it stays sharp at 1080p; TileSize gives the scale to undo that.</summary>
-    public static Texture2D Tile(string name)
-    {
-        string path = $"res://assets/tiles/{name}.svg";
-        if (!Cartoon) return GD.Load<Texture2D>(path);
-        if (tiles.TryGetValue(name, out var t)) return t;
-        var img = new Image();
-        img.LoadSvgFromString(FileAccess.GetFileAsString(path), TileScale);
-        return tiles[name] = ImageTexture.CreateFromImage(img);
-    }
-
-    public static float TileSize => Cartoon ? 1f / TileScale : 1f;
-    public static CanvasItem.TextureFilterEnum TileFilter =>
-        Cartoon ? CanvasItem.TextureFilterEnum.Linear : CanvasItem.TextureFilterEnum.Nearest;
 }

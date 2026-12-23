@@ -7,6 +7,8 @@ The game's look is thick-ink cartoon art. Sprites live in `assets/cartoon/` and 
 - Transparent background, ink outline `#241133`.
 - Weapons and shots point **right**; characters that lean face **right**. The game rotates and flips them.
 - Green and purple belong to the germ, pale blue to the immune system. Red eyes are for bosses only.
+- The floor only gets soft tinted lines and drifting cells get dark red outlines; full ink is for characters and walls.
+- A new enemy needs a shadow size in `Shadows` (`Arena.cs`).
 - Hitboxes come from `radius` in `data/`, not from the sprites.
 
 | Files | What | Drawn in |
@@ -17,6 +19,8 @@ The game's look is thick-ink cartoon art. Sprites live in `assets/cartoon/` and 
 | `antibody`, `neutrophil`, `macrophage`, `giant_leukocyte` | Enemies and the boss. | `enemies.py` |
 | `weapon_*` | The 8 weapons, also used as shop icons. Hand positions are in `Art.cs`. | `weapons.py` |
 | `proj_*`, `mine_toxin` | Shots and mines. `proj_antibody` is the boss's shot: keep its red centre so it reads as dangerous. | `export_sprites.py` |
+| `map_floor`, `map_wall`, `map_corner` | Arena pieces at 6 texture pixels per unit. The wall and corner are turned round all four sides by `Arena.cs`, which shares their sizes. | `export_map.py` |
+| `map_cell`, `map_cell_side`, `map_platelet`, `shadow` | Drifting blood cells, and the shadow under every character (tinted in code). | `export_map.py` |
 | `title_logo`, `title_germ`, `title_boss` | Title screen art, shown large at its own size (5 texture pixels per unit). | `export_title.py` |
 | `biomass`, `spawn_marker` | Currency drop and the blinking spawn warning. | `export_sprites.py` |
 

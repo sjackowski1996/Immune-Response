@@ -32,8 +32,7 @@ public partial class Player : Node2D
             : Input.GetVector("move_left", "move_right", "move_up", "move_down");
 
         Position += input * Stats.MoveSpeed * dt;
-        var r = main.ArenaRect.Grow(-Radius);
-        Position = Position.Clamp(r.Position, r.End);
+        Position = Arena.Keep(main.ArenaRect, Position, Radius);
 
         invuln -= dt;
         flash -= dt;

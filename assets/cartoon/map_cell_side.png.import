@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c3rsugwuq0tn7"
-path="res://.godot/imported/floor_bloodstream.svg-1f7ea83b958019f7ea9f85d4fd04b99b.ctex"
+uid="uid://rlpq5vfrlxoy"
+path="res://.godot/imported/map_cell_side.png-39cbf3b2de2c34948d58fad867d6f3c9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tiles/floor_bloodstream.svg"
-dest_files=["res://.godot/imported/floor_bloodstream.svg-1f7ea83b958019f7ea9f85d4fd04b99b.ctex"]
+source_file="res://assets/cartoon/map_cell_side.png"
+dest_files=["res://.godot/imported/map_cell_side.png-39cbf3b2de2c34948d58fad867d6f3c9.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
@@ -41,6 +41,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

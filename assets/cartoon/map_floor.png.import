@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvyeaq4odp3mw"
-path="res://.godot/imported/decor_rbc_side.svg-545e5e1adcb2ee73743e48a5665262ca.ctex"
+uid="uid://b1c7igtl7xnc2"
+path="res://.godot/imported/map_floor.png-1f551ab0da8595702351d0109db045f6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tiles/decor_rbc_side.svg"
-dest_files=["res://.godot/imported/decor_rbc_side.svg-545e5e1adcb2ee73743e48a5665262ca.ctex"]
+source_file="res://assets/cartoon/map_floor.png"
+dest_files=["res://.godot/imported/map_floor.png-1f551ab0da8595702351d0109db045f6.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
@@ -41,6 +41,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

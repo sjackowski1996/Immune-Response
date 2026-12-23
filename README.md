@@ -22,7 +22,7 @@ The game uses the cartoon sprites in `assets/cartoon/`, drawn by the Blender Gre
 blender -b --factory-startup --python tools/concept_art/export_sprites.py
 ```
 
-The title screen art (logo, large germ and boss) is exported by `tools/concept_art/export_title.py`, run the same way.
+Two more scripts run the same way: `export_map.py` (floor, vessel walls, blood cells) and `export_title.py` (logo, large germ and boss).
 
 For a brand-new sprite, turn on **Mipmaps > Generate** in its Godot import settings. Sizes and naming are in `docs/art-list.md`, and the design sheets are in `docs/concepts/`.
 
@@ -34,7 +34,6 @@ Game logic runs in 640 x 360 units, but everything is drawn at the window's full
 | `data/*.json` | All content: weapons, enemies, bosses, waves, evolutions (level-up picks), mutations (shop items). Balance the game here. A wave with `"boss": "<id>"` is a boss wave: no timer, it ends when the boss dies. |
 | `assets/cartoon/*.png` | Cartoon sprites, exported from `tools/concept_art`. |
 | `assets/sprites/*.png` | Old pixel placeholders, only used with `--pixel`. |
-| `assets/tiles/*.svg` | Vector map art: floor, vessel walls, drifting decor. |
 | `tools/make_placeholders.ps1` | Regenerates the placeholder sprites and holds the shared palette. |
 | `scripts/Main.cs` | Runs a game: ticks every system and switches phases (wave, evolve, shop, end). |
 | `scripts/Entities/` | Player, enemies (pooled, one loop, spatial grid), weapons, projectiles, pickups. |
@@ -50,7 +49,7 @@ Game logic runs in 640 x 360 units, but everything is drawn at the window's full
 | Immune cells (enemies) | `#f2f4ff` `#9cc4ff` `#6a86d8` `#bfe6ff` |
 | Biomass | `#b6f03c` `#eaff9a` |
 | Danger | `#ff4a5a` |
-| Bloodstream map | `#5e1626` `#661a2c` `#8a2236` `#a83a52` |
+| Bloodstream map | `#601729` `#6a1c30` `#8c263c` `#bb465e` `#611c37` |
 
 ## Autopilot test
 This plays the whole run by itself and saves screenshots:
@@ -72,4 +71,4 @@ Leave out `--god` to test dying. Other options:
 | `--burst=0.2` | Take 12 screenshots that far apart (game seconds), then quit. |
 
 ## Exporting
-The `data/*.json` files are not Godot resources. When creating an export preset, add `data/*.json, assets/tiles/*.svg` to **Resources → Filters to export non-resource files**.
+The `data/*.json` files are not Godot resources. When creating an export preset, add `data/*.json` to **Resources → Filters to export non-resource files**.

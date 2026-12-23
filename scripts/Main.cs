@@ -45,6 +45,7 @@ public partial class Main : Node2D
         AddChild(arena);
         arena.Build(ArenaRect);
 
+        if (Art.Cartoon) Add(new Shadows());
         Pickups = Add(new PickupManager());
         Hazards = Add(new HazardManager());
         Enemies = Add(new EnemyManager());
@@ -61,10 +62,10 @@ public partial class Main : Node2D
         {
             PositionSmoothingEnabled = true,
             PositionSmoothingSpeed = 8f,
-            LimitLeft = (int)ArenaRect.Position.X - 24,
-            LimitTop = (int)ArenaRect.Position.Y - 24 - Arena.TopMargin, // keeps the HUD off the play area
-            LimitRight = (int)ArenaRect.End.X + 24,
-            LimitBottom = (int)ArenaRect.End.Y + 24,
+            LimitLeft = (int)ArenaRect.Position.X - Arena.WallView,
+            LimitTop = (int)ArenaRect.Position.Y - Arena.WallView - Arena.TopMargin, // keeps the HUD off the play area
+            LimitRight = (int)ArenaRect.End.X + Arena.WallView,
+            LimitBottom = (int)ArenaRect.End.Y + Arena.WallView,
             Position = Player.Position,
             Zoom = Vector2.One * (Art.Cartoon ? 1.3f : 1f), // closer, so the faces read
         };

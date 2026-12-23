@@ -60,8 +60,7 @@ public partial class WaveDirector : Node2D
     {
         var main = Main.I;
         if (main.Enemies.Active.Count + markers.Count >= Wave.MaxAlive) return;
-        var area = main.ArenaRect.Grow(-12);
-        pos = pos.Clamp(area.Position, area.End);
+        pos = Arena.Keep(main.ArenaRect, pos, 12);
         Sprite2D s = pool.Count > 0 ? pool.Pop() : NewSprite();
         s.Visible = true;
         s.Position = pos;

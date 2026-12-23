@@ -122,8 +122,7 @@ public partial class EnemyManager : Node2D
             if (e.Brain != null) sep *= 0.05f; // small fry barely nudge a boss
             e.Pos += (move + e.Knock) * dt + sep * 0.35f;
             e.Knock = e.Knock.Lerp(Vector2.Zero, Mathf.Min(1f, 10f * dt));
-            var r = arena.Grow(-e.Def.Radius);
-            e.Pos = e.Pos.Clamp(r.Position, r.End);
+            e.Pos = Arena.Keep(arena, e.Pos, e.Def.Radius);
 
             if (pp.DistanceTo(e.Pos) < e.Def.Radius + Player.Radius) player.TakeDamage(e.Dmg);
 
