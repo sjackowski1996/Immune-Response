@@ -39,9 +39,12 @@ public partial class Title : Node2D
         {
             mob[i] = new Sprite2D { Position = MobSpots[i] };
             ImmuneResponse.Art.Dress(mob[i], i % 3 == 2 ? "neutrophil" : "antibody");
+            Boil.Apply(mob[i], i + 1);
             AddChild(mob[i]);
         }
         germ = Art("title_germ", new Vector2(478, 246));
+        Boil.Apply(boss, 1, 1.1f, 13f, Texels);
+        Boil.Apply(germ, 2, 0.9f, 10f, Texels);
         logo = Art("title_logo", new Vector2(158, 82));
 
         BuildMenu();

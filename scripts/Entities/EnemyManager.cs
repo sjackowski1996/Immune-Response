@@ -35,6 +35,8 @@ public partial class EnemyManager : Node2D
     {
         Sprite2D s = pool.Count > 0 ? pool.Pop() : NewSprite();
         Art.Dress(s, def.Sprite);
+        if (def.Radius > 15) Boil.Apply(s, 0, 0.8f, 7f); // bosses: bigger, slower-looking wobbles
+        else Boil.Apply(s, Boil.NextSeed());
         s.Rotation = 0;
         s.Visible = true;
         s.Position = pos;

@@ -8,12 +8,14 @@ The game's look is thick-ink cartoon art. Sprites live in `assets/cartoon/` and 
 - Weapons and shots point **right**; characters that lean face **right**. The game rotates and flips them.
 - Green and purple belong to the germ, pale blue to the immune system. Red eyes are for bosses only.
 - The floor only gets soft tinted lines and drifting cells get dark red outlines; full ink is for characters and walls.
+- Surface texture (`surface.py`, applied on export): fine grit on the germ, pearl sheen plus grit on immune cells. Map, weapons and items stay clean, and so do ink lines, eyes and teeth.
+- Characters have a living outline (`boil.gdshader`, set up by `Boil.cs`): the ink shifts slightly 7 times a second while faces hold still. Strength is `amount` in `Boil.Apply`.
 - A new enemy needs a shadow size in `Shadows` (`Arena.cs`).
 - Hitboxes come from `radius` in `data/`, not from the sprites.
 
 | Files | What | Drawn in |
 |---|---|---|
-| `germ_body`, `germ_body_bald`, `germ_leg_outer`, `germ_leg_inner` | The germ in parts, animated by `GermRig.cs`. Bald is used under antennae. Arms are drawn in code. | `germ8.py` |
+| `germ_body`, `germ_body_bald`, `germ_leg_outer`, `germ_leg_inner` | The germ in parts, animated by `GermRig.cs`. Bald is used under antennae. `germ_arm` is a slice stretched along each arm, `germ_hand` sits on each weapon. | `germ8.py` |
 | `item_<mutation id>_back` / `_front` | Worn shop items, behind or in front of the body. Same canvas for all, so they line up. | `items.py` |
 | `icon_<mutation id>` | Shop card icon for each mutation. | `items.py` |
 | `antibody`, `neutrophil`, `macrophage`, `giant_leukocyte` | Enemies and the boss. | `enemies.py` |
@@ -27,4 +29,4 @@ The game's look is thick-ink cartoon art. Sprites live in `assets/cartoon/` and 
 **Adding a shop mutation:** add it to `data/mutations.json`, draw it in `items.py` (`WEARABLES` and `ICONS`), add its id to
 `WearOrder` in `GermRig.cs`, then re-export.
 
-Drawn in code, no sprite needed: arms, spore clouds, the enzyme beam, the whip trail, damage numbers, rings.
+Drawn in code, no sprite needed: spore clouds, the enzyme beam, the whip trail, damage numbers, rings.

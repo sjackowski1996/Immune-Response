@@ -15,14 +15,16 @@ from enemies import CELL_DK, antibody, giant_leukocyte, macrophage, neutrophil
 from germ8 import VARIANTS, flagellum, germ8
 from ink import *
 from items import ICONS, WEARABLES
+from surface import finish
 
 OUT = os.path.join(ROOT, "..", "..", "assets", "cartoon")
 TEXELS = 8
 W.SHOW_SHOTS = False  # the game draws the shots itself
 
 
-def export(name, w, h, units, draw):
-    """Renders draw(sheet) on a w x h canvas centred on (0, 0). units = game units per drawing unit."""
+def export(name, w, h, units, draw, look=None, body=14):
+    """Renders draw(sheet) on a w x h canvas centred on (0, 0). units = game units per drawing unit.
+    look = "germ" or "cell" adds that surface texture; body = how far its shading reaches in, in pixels."""
     px, py = round(w * units * TEXELS), round(h * units * TEXELS)
     sheet = Sheet(px, py, max(w, h))  # an ortho camera's scale spans the longer side
     sheet.scene.render.film_transparent = True
@@ -30,7 +32,10 @@ def export(name, w, h, units, draw):
     draw(sheet)
     if not len(sheet.drawing.strokes):
         return  # nothing on this layer
-    sheet.render(os.path.abspath(os.path.join(OUT, name + ".png")))
+    path = os.path.abspath(os.path.join(OUT, name + ".png"))
+    sheet.render(path)
+    if look:
+        finish(path, look, body=body)
 
 
 def simple(fn, **kw):
@@ -82,10 +87,28 @@ def virion_shot(sheet):
 
 
 GERM = 7.6
-export("germ_body", 2.2, 3.9, GERM, lambda s: germ8(s, "final", 0, 0, seed=3, legs=False))
-export("germ_body_bald", 2.2, 3.9, GERM, lambda s: germ8(s, "final", 0, 0, seed=3, legs=False, bald=True))  # under antennae
+export("germ_body", 2.2, 3.9, GERM, lambda s: germ8(s, "final", 0, 0, seed=3, legs=False), "germ")
+export("germ_body_bald", 2.2, 3.9, GERM, lambda s: germ8(s, "final", 0, 0, seed=3, legs=False, bald=True), "germ")  # under antennae
 for name, leg in (("germ_leg_outer", VARIANTS["final"]["flagella"][3]), ("germ_leg_inner", VARIANTS["final"]["flagella"][2])):
-    export(name, 1.6, 1.6, GERM, lambda s, leg=leg: flagellum(Pen(s), 0, 0, 1, leg[2], leg[3]))  # hip at the centre
+    export(name, 1.6, 1.6, GERM, lambda s, leg=leg: flagellum(Pen(s), 0, 0, 1, leg[2], leg[3]), "germ")  # hip at the centre
+
+
+def arm(sheet):
+    """A slice of arm that GermRig.cs stretches along each arm: only its up-down profile matters."""
+    pen = Pen(sheet)
+    for w, y, col in ((1.35, 0, INK), (0.85, 0, GREEN_DK), (0.62, 0.23, GREEN)):
+        pen.line([(-9, y), (9, y)], w, col, taper=(1, 1), sub=0)
+
+
+def hand(sheet):
+    pen, pts = Pen(sheet), ellipse(0, 0, 1.45)
+    pen.fill(pts, GREEN)
+    pen.crescent(pts, -50, 90, 0.35, GREEN_DK)
+    pen.outline(pts, 0.32, heavy=0.2)
+
+
+export("germ_arm", 4, 4, 1, arm)
+export("germ_hand", 4.4, 4.4, 1, hand)
 
 
 
@@ -102,10 +125,10 @@ for key, item in WEARABLES.items():
     cx, cy, size = ICONS[key]
     export(f"icon_{key}", size, size, 34 / size, worn(item, ("back", "body", "front"), cx, cy))  # 34 game units wide
 
-export("antibody", 2.3, 2.6, 7.5, simple(antibody))
-export("neutrophil", 3.4, 3.4, 6.2, simple(neutrophil, flip=True))  # the game expects sprites facing right
-export("macrophage", 4.0, 2.4, 8.0, simple(macrophage))
-export("giant_leukocyte", 3.7, 2.8, 19.0, simple(giant_leukocyte))
+export("antibody", 2.3, 2.6, 7.5, simple(antibody), "cell", 11)
+export("neutrophil", 3.4, 3.4, 6.2, simple(neutrophil, flip=True), "cell")  # the game expects sprites facing right
+export("macrophage", 4.0, 2.4, 8.0, simple(macrophage), "cell")
+export("giant_leukocyte", 3.7, 2.8, 19.0, simple(giant_leukocyte), "cell", 24)
 
 for fn in W.WEAPONS:
     export("weapon_" + fn.__name__, 2.6, 2.0, 7.5, simple(fn))

@@ -11,6 +11,7 @@ sys.path.insert(0, ROOT)
 from enemies import CELL, CELL_DK, CELL_LT, giant_leukocyte
 from germ8 import germ8
 from ink import *
+from surface import finish
 from weapons import enzyme_beam, flagellum_whip, held, spike_protein, toxin_spitter
 
 OUT = os.path.join(ROOT, "..", "..", "assets", "cartoon")
@@ -31,12 +32,15 @@ LETTERS = {
 }
 
 
-def export(name, w, h, units, draw):
+def export(name, w, h, units, draw, look=None, body=0):
     sheet = Sheet(round(w * units * TEXELS), round(h * units * TEXELS), max(w, h))
     sheet.scene.render.film_transparent = True
     sheet.scene.render.image_settings.color_mode = "RGBA"
     draw(sheet)
-    sheet.render(os.path.abspath(os.path.join(OUT, name + ".png")))
+    path = os.path.abspath(os.path.join(OUT, name + ".png"))
+    sheet.render(path)
+    if look:
+        finish(path, look, 4.4, body)
 
 
 def word(sheet, text, y, size, color, light, dark, gap=0.36, drips=()):
@@ -73,5 +77,5 @@ def hero(sheet):
 
 
 export("title_logo", 8.6, 4.1, 33, logo)
-export("title_germ", 5.4, 4.8, 46, hero)
-export("title_boss", 3.7, 2.8, 100, lambda s: giant_leukocyte(Pen(s)))
+export("title_germ", 5.4, 4.8, 46, hero, "germ", 52)
+export("title_boss", 3.7, 2.8, 100, lambda s: giant_leukocyte(Pen(s)), "cell", 78)
