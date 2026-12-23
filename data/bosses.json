@@ -4,7 +4,7 @@
     "name": "Giant Leukocyte",
     "sprite": "giant_leukocyte",
     "behavior": "boss",
-    "hp": 1050,
+    "hp": 1300,
     "speed": 32,
     "damage": 5,
     "radius": 20,
