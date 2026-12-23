@@ -22,7 +22,7 @@ for x, y, r in ((-3.6, -1.75, 0.16), (-0.7, -2.4, 0.2), (1.6, -1.8, 0.18), (4.5,
     bg.fill(ellipse(x, y, r, r * 0.9), BLOOD_LT)
 
 # (drawing, x, y, scale, tilt, label position)
-cast = ((antibody, -3.55, 1.58, 0.78, 0.0, (-4.48, 0.92)), (neutrophil, -1.25, 1.62, 0.76, 0.10, (-2.32, 0.92)),
+cast = ((antibody, -3.55, 1.58, 0.78, 0.0, (-4.48, 0.92)), (neutrophil, -1.10, 1.64, 0.66, 0.10, (-2.32, 0.92)),
         (macrophage, -2.25, -0.26, 0.84, 0.0, (-4.48, -1.02)), (giant_leukocyte, 2.56, 0.72, 1.20, 0.0, (0.66, -1.02)))
 for i, (draw, x, y, s, tilt, label) in enumerate(cast):
     draw(Pen(sheet, x, y, s, tilt, seed=i + 2))

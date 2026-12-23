@@ -108,11 +108,15 @@ class Sheet:
             "2": [[(-0.3, 0.28), (0, 0.5), (0.3, 0.26), (0.1, -0.1), (-0.32, -0.5)], [(-0.32, -0.5), (0.34, -0.5)]],
             "3": [[(-0.3, 0.36), (0, 0.5), (0.27, 0.28), (0, 0.04)], [(0, 0.04), (0.33, -0.22), (0.02, -0.5), (-0.32, -0.36)]],
             "4": [[(0.12, -0.5), (0.12, 0.5), (-0.34, -0.18), (0.34, -0.18)]],
+            "5": [[(0.28, 0.5), (-0.22, 0.5), (-0.27, 0.06)], [(-0.27, 0.06), (0.04, 0.14), (0.31, -0.16), (0.04, -0.5), (-0.3, -0.38)]],
+            "6": [[(0.2, 0.48), (-0.16, 0.2), (-0.3, -0.2), (0, -0.5), (0.3, -0.2), (0.02, 0.06), (-0.27, -0.12)]],
+            "7": [[(-0.3, 0.5), (0.32, 0.5), (-0.08, -0.5)]],
+            "8": [[(0, 0.04), (-0.25, 0.27), (0, 0.5), (0.25, 0.27), (0, 0.04), (-0.31, -0.24), (0, -0.5), (0.31, -0.24), (0, 0.04)]],
             "C": [[(0.34, 0.32), (0.06, 0.5), (-0.28, 0.3), (-0.36, 0), (-0.28, -0.3), (0.06, -0.5), (0.34, -0.32)]],
         }
         pen = Pen(self, x, y, size)
         for pts in glyphs[ch]:
-            pen.line(pts, 0.085, taper=(1, 1), sub=0 if ch in "A14" else 8)
+            pen.line(pts, 0.085, taper=(1, 1), sub=0 if ch in "A147" else 8)
 
     def render(self, path):
         self.drawing.tag_positions_changed()
@@ -123,17 +127,20 @@ class Sheet:
 class Pen:
     """Draws on a sheet in local coordinates. Line weight scales with the drawing."""
 
-    def __init__(self, sheet, x=0, y=0, scale=1.0, rot=0.0, seed=1):
+    def __init__(self, sheet, x=0, y=0, scale=1.0, rot=0.0, seed=1, flip=False):
         self.sheet, self.x, self.y, self.s, self.rot = sheet, x, y, scale, rot
+        self.flip = flip  # mirror left-right
         self.rng = random.Random(seed)
 
     def child(self, x, y, scale=1.0):
         """A pen placed at (x, y) in this pen's coordinates."""
         (wx, wy), = self._at([(x, y)])
-        return Pen(self.sheet, wx, wy, self.s * scale, self.rot, self.rng.random())
+        return Pen(self.sheet, wx, wy, self.s * scale, self.rot, self.rng.random(), self.flip)
 
     def _at(self, pts):
         c, s = math.cos(self.rot), math.sin(self.rot)
+        if self.flip:
+            pts = [(-px, py) for px, py in pts]
         return [(self.x + self.s * (px * c - py * s), self.y + self.s * (px * s + py * c)) for px, py in pts]
 
     def fill(self, pts, color, opacity=1.0):

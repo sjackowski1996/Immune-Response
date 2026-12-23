@@ -101,8 +101,8 @@ def spike(pen, deg, length, width, sweep, color, shade):
     pen.line([tip, q], 0.036, taper=(0.9, 1), sub=0)
 
 
-def neutrophil(pen, spikes=None):
-    """Charger: leaning in, gritted teeth, three-lobed brain. spikes: a SPIKES style, or None for the plain one."""
+def neutrophil(pen, spikes="burr"):
+    """Charger: leaning in, gritted teeth, three-lobed brain. spikes: a SPIKES style ("burr" was chosen), or None for the plain one."""
     if spikes:
         colors = {"swept": (NUC_LT, NUC), "burr": (CELL_LT, CELL_DK), "horns": ("#f3e2c4", "#c9a57c")}[spikes]
         for s in SPIKES[spikes]:
