@@ -13,44 +13,67 @@ public interface IAutoPanel
 public static class UiKit
 {
     public static readonly Color Ink = new("#f2f4ff");
-    public static readonly Color Muted = new("#b39ab8");
+    public static readonly Color Muted = new("#cdb4d6");
     public static readonly Color Green = new("#6fd64a");
     public static readonly Color GreenLight = new("#c6ff8a");
     public static readonly Color Purple = new("#c07af0");
     public static readonly Color Red = new("#ff4a5a");
     public static readonly Color Biomass = new("#b6f03c");
-    public static readonly Color Panel = new("#1d0d24");
-    public static readonly Color Edge = new("#4a2a52");
+    public static readonly Color Panel = new("#35194a");
     public static readonly Color Outline = new("#241133");
 
     static Theme theme;
+    static Font font;
+
+    /// <summary>The default font, thickened to match the ink outlines.</summary>
+    public static Font Font => font ??= new FontVariation { BaseFont = ThemeDB.FallbackFont, VariationEmbolden = 0.7f };
+
+    /// <summary>A cartoon sprite scaled to fit a box in the UI.</summary>
+    public static TextureRect Icon(string name, float w, float h) => new()
+    {
+        Texture = GameData.Tex(name, "cartoon"),
+        ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+        StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+        CustomMinimumSize = new Vector2(w, h),
+        TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps,
+        MouseFilter = Control.MouseFilterEnum.Ignore,
+    };
+
+    /// <summary>Makes a button green, for the action the player most likely wants.</summary>
+    public static Button Primary(Button b)
+    {
+        b.AddThemeStyleboxOverride("normal", Box(new Color("#2f8433"), Outline));
+        b.AddThemeStyleboxOverride("hover", Box(new Color("#3f9a3a"), Outline));
+        return b;
+    }
 
     public static Theme Theme => theme ??= BuildTheme();
 
     static Theme BuildTheme()
     {
-        var t = new Theme { DefaultFontSize = 10 };
+        var t = new Theme { DefaultFontSize = 10, DefaultFont = Font };
 
-        t.SetStylebox("normal", "Button", Box(new Color("#2a1430"), Edge));
-        t.SetStylebox("hover", "Button", Box(new Color("#3a1c42"), Green));
-        t.SetStylebox("pressed", "Button", Box(new Color("#24402a"), GreenLight));
-        t.SetStylebox("disabled", "Button", Box(new Color("#1a0c1f"), new Color("#2e1a34")));
+        t.SetStylebox("normal", "Button", Box(new Color("#5c2f7c"), Outline));
+        t.SetStylebox("hover", "Button", Box(new Color("#7a42a0"), Outline));
+        t.SetStylebox("pressed", "Button", Box(new Color("#3f9a3a"), Outline));
+        t.SetStylebox("disabled", "Button", Box(new Color("#2b1539"), Outline));
         var focus = Box(new Color(0, 0, 0, 0), GreenLight);
         focus.DrawCenter = false;
+        focus.SetBorderWidthAll(2);
         t.SetStylebox("focus", "Button", focus);
         t.SetColor("font_color", "Button", Ink);
         t.SetColor("font_hover_color", "Button", GreenLight);
         t.SetColor("font_pressed_color", "Button", GreenLight);
         t.SetColor("font_focus_color", "Button", Ink);
-        t.SetColor("font_disabled_color", "Button", new Color("#6a5570"));
+        t.SetColor("font_disabled_color", "Button", new Color("#8a6f96"));
 
-        t.SetStylebox("panel", "PanelContainer", Box(new Color(Panel, 0.96f), Edge, 4, 8));
+        t.SetStylebox("panel", "PanelContainer", Box(new Color(Panel, 0.98f), Outline, 8, 8));
         t.SetColor("font_color", "Label", Ink);
         t.SetColor("font_outline_color", "Label", Outline);
         return t;
     }
 
-    public static StyleBoxFlat Box(Color bg, Color border, int radius = 3, int pad = 5)
+    public static StyleBoxFlat Box(Color bg, Color border, int radius = 5, int pad = 5)
     {
         var b = new StyleBoxFlat
         {
@@ -58,7 +81,9 @@ public static class UiKit
             BorderColor = border,
         };
         b.SetBorderWidthAll(1);
+        b.BorderWidthBottom = 3; // chunky ink edge, like the drawings
         b.SetCornerRadiusAll(radius);
+        b.CornerDetail = 8;
         b.ContentMarginLeft = b.ContentMarginRight = pad;
         b.ContentMarginTop = b.ContentMarginBottom = pad - 1;
         return b;

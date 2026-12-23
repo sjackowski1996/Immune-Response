@@ -47,7 +47,7 @@ def flagellum(pen, x, y, side, length, thick):
     pen.tube(pts, thick, PURPLE)
 
 
-def germ8(sheet, kind, x, y, scale=1.0, seed=1, items=(), legs=True):
+def germ8(sheet, kind, x, y, scale=1.0, seed=1, items=(), legs=True, bald=False):
     v = VARIANTS[kind]
     shape = body(v)
     pen = Pen(sheet, x, y, scale, seed=seed)
@@ -60,7 +60,7 @@ def germ8(sheet, kind, x, y, scale=1.0, seed=1, items=(), legs=True):
         edge = by - bry * math.sqrt(max(0, 1 - (fx / brx) ** 2))
         flagellum(pen, fx, edge, side, length, thick)
 
-    hairs = () if HEAD_ITEMS & set(items) else (64, 84, 104, 124)
+    hairs = () if bald or HEAD_ITEMS & set(items) else (64, 84, 104, 124)
     for i, deg in enumerate(hairs):
         a = math.radians(deg)
         ex, ey = trx * math.cos(a), ty + try_ * math.sin(a)

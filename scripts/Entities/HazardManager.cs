@@ -182,14 +182,14 @@ public partial class HazardManager : Node2D
         {
             float fade = Mathf.Min(1f, c.Life / 0.4f) * Mathf.Min(1f, (c.MaxLife - c.Life) / 0.15f + 0.3f);
             DrawCircle(c.Pos, c.Radius, new Color(CloudColor, 0.22f * fade));
-            DrawArc(c.Pos, c.Radius, 0, Mathf.Tau, 24, new Color(CloudColor, 0.55f * fade), 1f);
+            DrawArc(c.Pos, c.Radius, 0, Mathf.Tau, 48, new Color(CloudColor, 0.55f * fade), 1.4f, true);
             // Drifting spores inside the cloud.
             for (int i = 0; i < 7; i++)
             {
                 float a = c.Seed + i * 2.4f + time * (0.6f + i * 0.1f);
                 float r = c.Radius * (0.25f + 0.6f * ((i * 37) % 10) / 10f);
                 Vector2 p = c.Pos + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
-                DrawRect(new Rect2(p.Round(), new Vector2(1, 1)), new Color(CloudDot, 0.8f * fade));
+                DrawCircle(p, 0.7f + 0.5f * (i % 3), new Color(CloudDot, 0.8f * fade), true, -1, true);
             }
         }
         foreach (var t in traces)
@@ -201,8 +201,8 @@ public partial class HazardManager : Node2D
         foreach (var a in arcs)
         {
             float k = 1f - a.T / a.Life;
-            DrawArc(a.Center, a.R, a.A0, a.A1, 16, new Color("#c6ff8a", 0.7f * k), 2f);
-            DrawArc(a.Center, a.R - 3f, a.A0, a.A1, 16, new Color("#6fd64a", 0.4f * k), 1f);
+            DrawArc(a.Center, a.R, a.A0, a.A1, 32, new Color("#c6ff8a", 0.7f * k), 2f, true);
+            DrawArc(a.Center, a.R - 3f, a.A0, a.A1, 32, new Color("#6fd64a", 0.4f * k), 1f, true);
         }
     }
 }

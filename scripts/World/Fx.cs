@@ -16,7 +16,7 @@ public partial class Fx : Node2D
     public override void _Ready()
     {
         ZIndex = 50;
-        font = ThemeDB.FallbackFont;
+        font = UiKit.Font;
     }
 
     public void Text(Vector2 pos, string s, Color c, int size = 8)

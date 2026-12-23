@@ -21,6 +21,8 @@ public partial class AutoTest : Node
     public int StartWave;
     /// <summary>--weapons=spore_cloud,enzyme_beam:2 replaces the starting weapon (":N" sets the tier).</summary>
     public string[] StartWeapons;
+    /// <summary>--worn=capsule,endospore starts with those mutations worn (looks only, no stats).</summary>
+    public string[] StartWorn = System.Array.Empty<string>();
     /// <summary>--burst=0.15 takes 12 screenshots that far apart (game seconds) in the first wave played, then quits.</summary>
     float burstEvery, burstT;
     /// <summary>--stand keeps the germ still so enemies walk into weapon range (use with --god).</summary>
@@ -39,6 +41,7 @@ public partial class AutoTest : Node
             if (arg == "--god") a.God = true;
             else if (arg.StartsWith("--wave=")) a.StartWave = int.Parse(arg.Substring(7)) - 1;
             else if (arg.StartsWith("--weapons=")) a.StartWeapons = arg.Substring(10).Split(',');
+            else if (arg.StartsWith("--worn=")) a.StartWorn = arg.Substring(7).Split(',');
             else if (arg == "--stand") a.stand = true;
             else if (arg.StartsWith("--burst=")) a.burstEvery = float.Parse(arg.Substring(8), System.Globalization.CultureInfo.InvariantCulture);
             else if (arg.StartsWith("--shots=")) a.shotsDir = arg.Substring(8);

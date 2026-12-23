@@ -22,7 +22,7 @@ public partial class Hud : CanvasLayer
         left.AddThemeConstantOverride("separation", 3);
         root.AddChild(left);
 
-        hpBar = Bar(new Vector2(120, 12), UiKit.Red);
+        hpBar = Bar(new Vector2(124, 15), UiKit.Red);
         hpText = UiKit.Label("", 8, null, HorizontalAlignment.Center);
         hpText.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         hpText.VerticalAlignment = VerticalAlignment.Center;
@@ -31,22 +31,20 @@ public partial class Hud : CanvasLayer
 
         var xpRow = new HBoxContainer();
         xpRow.AddThemeConstantOverride("separation", 4);
-        xpBar = Bar(new Vector2(92, 6), UiKit.Green);
+        xpBar = Bar(new Vector2(92, 9), UiKit.Green);
         xpBar.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         levelText = UiKit.Label("", 8, UiKit.GreenLight);
+        levelText.AddThemeConstantOverride("outline_size", 4);
+        hpText.AddThemeConstantOverride("outline_size", 3);
         xpRow.AddChild(xpBar);
         xpRow.AddChild(levelText);
         left.AddChild(xpRow);
 
         var bioRow = new HBoxContainer();
         bioRow.AddThemeConstantOverride("separation", 4);
-        bioRow.AddChild(new TextureRect
-        {
-            Texture = GameData.Tex("biomass"),
-            StretchMode = TextureRect.StretchModeEnum.KeepCentered,
-            CustomMinimumSize = new Vector2(9, 9),
-        });
-        biomassText = UiKit.Label("0", 10, UiKit.Biomass);
+        bioRow.AddChild(UiKit.Icon("biomass", 13, 13));
+        biomassText = UiKit.Label("0", 11, UiKit.Biomass);
+        biomassText.AddThemeConstantOverride("outline_size", 4);
         bioRow.AddChild(biomassText);
         left.AddChild(bioRow);
 
@@ -54,7 +52,8 @@ public partial class Hud : CanvasLayer
         top.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
         top.OffsetTop = 4;
         top.AddThemeConstantOverride("separation", -2);
-        waveText = UiKit.Label("", 10, UiKit.Muted, HorizontalAlignment.Center);
+        waveText = UiKit.Label("", 10, UiKit.Ink, HorizontalAlignment.Center);
+        waveText.AddThemeConstantOverride("outline_size", 4);
         timerText = UiKit.Label("", 22, UiKit.Ink, HorizontalAlignment.Center);
         timerText.AddThemeConstantOverride("outline_size", 4);
         top.AddChild(waveText);
@@ -65,7 +64,7 @@ public partial class Hud : CanvasLayer
         bossBox.AddThemeConstantOverride("separation", 1);
         bossName = UiKit.Label("", 10, UiKit.Ink, HorizontalAlignment.Center);
         bossName.AddThemeConstantOverride("outline_size", 4);
-        bossBar = Bar(new Vector2(240, 8), UiKit.Red);
+        bossBar = Bar(new Vector2(240, 11), UiKit.Red);
         bossBar.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
         bossBox.AddChild(bossName);
         bossBox.AddChild(bossBar);
@@ -88,11 +87,13 @@ public partial class Hud : CanvasLayer
     static ProgressBar Bar(Vector2 size, Color fill)
     {
         var b = new ProgressBar { CustomMinimumSize = size, ShowPercentage = false, MouseFilter = Control.MouseFilterEnum.Ignore };
-        var bg = new StyleBoxFlat { BgColor = new Color("#1a0a1e"), BorderColor = UiKit.Outline };
-        bg.SetBorderWidthAll(1);
-        bg.SetCornerRadiusAll(2);
-        var fg = new StyleBoxFlat { BgColor = fill };
-        fg.SetCornerRadiusAll(2);
+        var bg = new StyleBoxFlat { BgColor = new Color("#4a2140"), BorderColor = UiKit.Outline };
+        bg.SetBorderWidthAll(2);
+        bg.SetCornerRadiusAll(5);
+        // The fill carries its own ink border so it sits inside the outline.
+        var fg = new StyleBoxFlat { BgColor = fill, BorderColor = UiKit.Outline };
+        fg.SetBorderWidthAll(2);
+        fg.SetCornerRadiusAll(5);
         b.AddThemeStyleboxOverride("background", bg);
         b.AddThemeStyleboxOverride("fill", fg);
         return b;

@@ -12,6 +12,7 @@ public partial class ShopPanel : Control, IAutoPanel
     HBoxContainer offerRow;
     VBoxContainer weaponList;
     Button rerollBtn, nextBtn;
+    GermPortrait portrait;
 
     public ShopPanel(Action onNext) { next = onNext; }
     public ShopPanel() { }
@@ -20,7 +21,7 @@ public partial class ShopPanel : Control, IAutoPanel
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
-        var bg = new ColorRect { Color = new Color(0.07f, 0.02f, 0.08f, 0.94f), MouseFilter = MouseFilterEnum.Ignore };
+        var bg = new ColorRect { Color = new Color("#241133", 0.96f), MouseFilter = MouseFilterEnum.Ignore };
         bg.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(bg);
 
@@ -44,12 +45,7 @@ public partial class ShopPanel : Control, IAutoPanel
         title.AddThemeConstantOverride("outline_size", 3);
         header.AddChild(title);
         header.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
-        header.AddChild(new TextureRect
-        {
-            Texture = GameData.Tex("biomass"),
-            StretchMode = TextureRect.StretchModeEnum.KeepCentered,
-            CustomMinimumSize = new Vector2(10, 10),
-        });
+        header.AddChild(UiKit.Icon("biomass", 16, 16));
         biomassLabel = UiKit.Label("", 14, UiKit.Biomass);
         header.AddChild(biomassLabel);
         left.AddChild(header);
@@ -61,7 +57,7 @@ public partial class ShopPanel : Control, IAutoPanel
 
         var buttons = new HBoxContainer();
         rerollBtn = UiKit.Button("", Reroll);
-        nextBtn = UiKit.Button("Next wave  >", () => next?.Invoke(), 12);
+        nextBtn = UiKit.Primary(UiKit.Button("Next wave  >", () => next?.Invoke(), 12));
         nextBtn.CustomMinimumSize = new Vector2(110, 24);
         buttons.AddChild(rerollBtn);
         buttons.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
@@ -74,6 +70,8 @@ public partial class ShopPanel : Control, IAutoPanel
         var sideBox = new VBoxContainer();
         sideBox.AddThemeConstantOverride("separation", 4);
         side.AddChild(sideBox);
+        portrait = new GermPortrait();
+        sideBox.AddChild(portrait);
         sideBox.AddChild(UiKit.Label("Stats", 11, UiKit.GreenLight));
         statsGrid = new GridContainer { Columns = 2 };
         statsGrid.AddThemeConstantOverride("h_separation", 6);
@@ -108,46 +106,35 @@ public partial class ShopPanel : Control, IAutoPanel
             statsGrid.AddChild(UiKit.Label($"{s.Label}: {st.FormatValue(s.Key)}", 7, c));
         }
 
+        portrait.Dress(m.Player.Worn);
         UiKit.ClearChildren(weaponList);
         weaponList.AddChild(UiKit.Label($"{m.Weapons.Slots.Count} / {WeaponSystem.MaxSlots} slots", 8, UiKit.Muted));
         foreach (var w in m.Weapons.Slots) weaponList.AddChild(WeaponRow(w));
     }
 
-    /// <summary>Icon, name with tier colour, and Combine / Sell buttons.</summary>
+    /// <summary>Icon, name with tier colour, and Merge / Sell buttons on one line.</summary>
     Control WeaponRow(WeaponSystem.Slot w)
     {
         var m = Main.I;
-        var row = new VBoxContainer();
-        row.AddThemeConstantOverride("separation", 1);
-
-        var top = new HBoxContainer();
-        top.AddThemeConstantOverride("separation", 4);
-        top.AddChild(new TextureRect
-        {
-            Texture = GameData.Tex(w.Def.Sprite),
-            StretchMode = TextureRect.StretchModeEnum.KeepCentered,
-            CustomMinimumSize = new Vector2(14, 10),
-        });
-        var name = UiKit.Label($"{w.Def.Name} {Tiers.Roman(w.Tier)}", 8, Tiers.Color(w.Tier));
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 3);
+        row.AddChild(UiKit.Icon(w.Def.Sprite, 25, 18));
+        var name = UiKit.Label($"{w.Def.Name} {Tiers.Roman(w.Tier)}", 7, Tiers.Color(w.Tier));
         name.ClipText = true;
         name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        top.AddChild(name);
-        row.AddChild(top);
+        row.AddChild(name);
 
-        var btns = new HBoxContainer();
-        btns.AddThemeConstantOverride("separation", 3);
-        btns.AddChild(new Control { CustomMinimumSize = new Vector2(14, 0) });
-        var partner = m.Weapons.FindPartner(w);
-        if (partner != null)
+        if (m.Weapons.FindPartner(w) != null)
         {
-            var combine = SmallButton($"Combine > {Tiers.Roman(w.Tier + 1)}", () =>
+            var merge = SmallButton("Merge", () =>
             {
                 m.Weapons.Combine(w);
                 Refresh();
                 nextBtn.GrabFocus();
             });
-            combine.AddThemeColorOverride("font_color", Tiers.Color(w.Tier + 1));
-            btns.AddChild(combine);
+            merge.TooltipText = $"Combine two into one tier {Tiers.Roman(w.Tier + 1)}";
+            merge.AddThemeColorOverride("font_color", Tiers.Color(w.Tier + 1));
+            row.AddChild(merge);
         }
         int sell = m.Shop.SellPrice(w);
         var sellBtn = SmallButton($"Sell {sell}", () =>
@@ -158,8 +145,7 @@ public partial class ShopPanel : Control, IAutoPanel
             nextBtn.GrabFocus();
         });
         sellBtn.Disabled = m.Weapons.Slots.Count <= 1; // always keep one weapon
-        btns.AddChild(sellBtn);
-        row.AddChild(btns);
+        row.AddChild(sellBtn);
         return row;
     }
 
@@ -194,16 +180,7 @@ public partial class ShopPanel : Control, IAutoPanel
 
         var m = Main.I;
         bool isWeapon = o.Weapon != null;
-        if (isWeapon)
-        {
-            var icon = new TextureRect
-            {
-                Texture = GameData.Tex(o.Weapon.Sprite),
-                StretchMode = TextureRect.StretchModeEnum.KeepCentered,
-                CustomMinimumSize = new Vector2(0, 14),
-            };
-            box.AddChild(icon);
-        }
+        box.AddChild(UiKit.Icon(isWeapon ? o.Weapon.Sprite : $"icon_{o.Mutation.Id}", 0, 46));
         var name = UiKit.Label(o.Name, 10, UiKit.Ink);
         name.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         box.AddChild(name);
@@ -231,7 +208,7 @@ public partial class ShopPanel : Control, IAutoPanel
         string label = !full ? $"Buy  {o.Price}" : merge ? $"Buy + merge  {o.Price}" : "Slots full";
         var buy = UiKit.Button(label, () => Buy(index), merge ? 8 : 10);
         buy.Disabled = (full && !merge) || m.Biomass < o.Price;
-        if (!buy.Disabled) buy.AddThemeColorOverride("font_color", UiKit.Biomass);
+        if (!buy.Disabled) UiKit.Primary(buy);
         box.AddChild(buy);
 
         var lockBtn = UiKit.Button(o.Locked ? "Locked" : "Lock", () => { o.Locked = !o.Locked; Refresh(); }, 8);
@@ -256,7 +233,11 @@ public partial class ShopPanel : Control, IAutoPanel
             }
             else m.Weapons.Add(o.Weapon, o.Tier);
         }
-        else m.ApplyUpgrade(o.Mutation);
+        else
+        {
+            m.ApplyUpgrade(o.Mutation);
+            m.Player.Wear(o.Mutation.Id);
+        }
         m.Biomass -= o.Price;
         m.Shop.Offers[index] = null;
         Refresh();

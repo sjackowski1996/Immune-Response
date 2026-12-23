@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 
 namespace ImmuneResponse;
 
@@ -14,14 +15,30 @@ public partial class GermRig : Node2D
     // Hips along the underside of the body, left to right.
     static readonly Vector2[] Hips = { new(-0.56f, 1.27f), new(-0.20f, 1.44f), new(0.20f, 1.44f), new(0.56f, 1.27f) };
 
+    /// <summary>Shop mutations he can wear, innermost first (WEARABLES in tools/concept_art/items.py).</summary>
+    static readonly string[] WearOrder =
+    {
+        "biofilm", "endospore", "glycocalyx", "hypermotile", "quorum_sensing",
+        "exotoxin_gland", "siderophores", "lytic_enzymes", "plasmid_swap", "capsule",
+    };
+
     readonly Sprite2D[] legs = new Sprite2D[4];
+    readonly bool armed;
+    Node2D torso, behind, front; // body plus worn items, squashed and flipped together
     Sprite2D body;
-    float phase, moving, lean, sinceHit = 9f;
+    float phase, moving, lean, facing = 1, sinceHit = 9f;
+
+    /// <summary>armed: draw arms reaching to the weapons (off for the shop portrait).</summary>
+    public GermRig(bool armed) { this.armed = armed; }
+    public GermRig() { }
 
     public override void _Ready()
     {
-        Position = new Vector2(0, -3); // the hit circle sits on his belly, not his forehead
-        AddChild(new Arms());
+        if (armed) AddChild(new Arms());
+        torso = new Node2D();
+        behind = new Node2D();
+        front = new Node2D();
+        AddChild(behind); // capsule tint, wings and antennae sit behind the legs and body
         for (int i = 0; i < 4; i++)
         {
             legs[i] = new Sprite2D { Position = Hips[i] * Unit, FlipH = i < 2 };
@@ -30,7 +47,33 @@ public partial class GermRig : Node2D
         }
         body = new Sprite2D();
         Art.Dress(body, "germ_body");
-        AddChild(body);
+        torso.AddChild(body);
+        torso.AddChild(front);
+        AddChild(torso);
+    }
+
+    /// <summary>Puts on every worn item. Items without art are skipped.</summary>
+    public void Dress(ICollection<string> worn)
+    {
+        UiKit.ClearChildren(behind);
+        UiKit.ClearChildren(front);
+        Art.Dress(body, worn.Contains("quorum_sensing") ? "germ_body_bald" : "germ_body");
+        foreach (var id in WearOrder)
+        {
+            if (!worn.Contains(id)) continue;
+            Layer(behind, $"item_{id}_back");
+            Layer(front, $"item_{id}_front");
+        }
+        // The capsule tint is the outermost layer, so behind him it goes furthest back.
+        if (worn.Contains("capsule")) behind.MoveChild(behind.GetChild(-1), 0);
+    }
+
+    static void Layer(Node2D parent, string name)
+    {
+        if (!ResourceLoader.Exists($"res://assets/cartoon/{name}.png")) return;
+        var s = new Sprite2D();
+        Art.Dress(s, name);
+        parent.AddChild(s);
     }
 
     public void Hit() => sinceHit = 0;
@@ -54,10 +97,12 @@ public partial class GermRig : Node2D
         float hop = Mathf.Abs(Mathf.Sin(phase)) * moving;
         float squash = 0.03f * Mathf.Sin(phase) * (1f - moving) - 0.05f * hop
             + 0.28f * Mathf.Max(0, 1f - sinceHit / 0.2f);
-        body.Scale = new Vector2(1 + squash, 1 - squash) * Art.Scale;
-        body.Position = new Vector2(0, -hop * 1.4f + squash * 10f); // squash toward the feet
-        body.Rotation = lean * 0.10f + 0.05f * Mathf.Sin(phase) * moving;
-        if (Mathf.Abs(input.X) > 0.1f) body.FlipH = input.X < 0;
+        if (Mathf.Abs(input.X) > 0.1f) facing = input.X < 0 ? -1 : 1;
+        // Rotation, then scale: Godot stores a mirrored X as a rotation, so set the whole transform at once.
+        var pose = new Transform2D(lean * 0.10f + 0.05f * Mathf.Sin(phase) * moving,
+            new Vector2(0, -hop * 1.4f + squash * 10f)) // squash toward the feet
+            * Transform2D.Identity.Scaled(new Vector2((1 + squash) * facing, 1 - squash));
+        torso.Transform = behind.Transform = pose;
 
         // A red blink instead of see-through: his overlapping parts would show through each other.
         Modulate = flash ? new Color(4, 4, 4)

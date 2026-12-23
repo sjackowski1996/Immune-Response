@@ -14,6 +14,7 @@ import weapons as W
 from enemies import CELL_DK, antibody, giant_leukocyte, macrophage, neutrophil
 from germ8 import VARIANTS, flagellum, germ8
 from ink import *
+from items import ICONS, WEARABLES
 
 OUT = os.path.join(ROOT, "..", "..", "assets", "cartoon")
 TEXELS = 8
@@ -27,6 +28,8 @@ def export(name, w, h, units, draw):
     sheet.scene.render.film_transparent = True
     sheet.scene.render.image_settings.color_mode = "RGBA"
     draw(sheet)
+    if not len(sheet.drawing.strokes):
+        return  # nothing on this layer
     sheet.render(os.path.abspath(os.path.join(OUT, name + ".png")))
 
 
@@ -57,6 +60,7 @@ def star_shot(pen):
     pen.fill(pts, WHITE)
     pen.fill([(0, 0), pts[6], pts[7], pts[0]], CELL_DK)
     pen.outline(pts, 0.13, heavy=0.1)
+    pen.fill(ellipse(0, 0, 0.30), "#ff4a5a")  # red centre: this one hurts you
 
 
 def biomass(pen):
@@ -79,8 +83,24 @@ def virion_shot(sheet):
 
 GERM = 7.6
 export("germ_body", 2.2, 3.9, GERM, lambda s: germ8(s, "final", 0, 0, seed=3, legs=False))
+export("germ_body_bald", 2.2, 3.9, GERM, lambda s: germ8(s, "final", 0, 0, seed=3, legs=False, bald=True))  # under antennae
 for name, leg in (("germ_leg_outer", VARIANTS["final"]["flagella"][3]), ("germ_leg_inner", VARIANTS["final"]["flagella"][2])):
     export(name, 1.6, 1.6, GERM, lambda s, leg=leg: flagellum(Pen(s), 0, 0, 1, leg[2], leg[3]))  # hip at the centre
+
+
+
+def worn(item, layers, cx=0.0, cy=0.0):
+    def draw(sheet):
+        for layer in layers:
+            item(Pen(sheet, -cx, -cy, seed=3), layer, VARIANTS["final"])
+    return draw
+
+
+for key, item in WEARABLES.items():
+    export(f"item_{key}_back", 3.5, 4.4, GERM, worn(item, ("back",)))
+    export(f"item_{key}_front", 3.5, 4.4, GERM, worn(item, ("body", "front")))
+    cx, cy, size = ICONS[key]
+    export(f"icon_{key}", size, size, 34 / size, worn(item, ("back", "body", "front"), cx, cy))  # 34 game units wide
 
 export("antibody", 2.3, 2.6, 7.5, simple(antibody))
 export("neutrophil", 3.4, 3.4, 6.2, simple(neutrophil, flip=True))  # the game expects sprites facing right

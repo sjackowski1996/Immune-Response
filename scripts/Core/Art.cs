@@ -4,12 +4,12 @@ using System.Collections.Generic;
 namespace ImmuneResponse;
 
 /// <summary>
-/// Switches the game between the pixel sprites (assets/sprites) and the cartoon test sprites (assets/cartoon).
-/// Start with "--cartoon" after "--", or press F2 in game (restarts the run). Only looks change, not balance.
+/// Loads the cartoon art (assets/cartoon), exported from the Blender drawings.
+/// The old pixel placeholders (assets/sprites) can still be seen by starting with "--pixel" after "--".
 /// </summary>
 public static class Art
 {
-    public static bool Cartoon = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--cartoon") >= 0;
+    public static readonly bool Cartoon = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--pixel") < 0;
 
     /// <summary>Cartoon sprites hold this many texture pixels per game unit (TEXELS in export_sprites.py).</summary>
     public const float TexelsPerUnit = 8f;
@@ -39,7 +39,7 @@ public static class Art
     public static void Dress(Sprite2D s, string name)
     {
         s.Texture = Cartoon ? GameData.Tex(name, "cartoon") : GameData.Tex(name);
-        s.TextureFilter = Cartoon ? CanvasItem.TextureFilterEnum.LinearWithMipmaps : CanvasItem.TextureFilterEnum.ParentNode;
+        s.TextureFilter = Cartoon ? CanvasItem.TextureFilterEnum.LinearWithMipmaps : CanvasItem.TextureFilterEnum.Nearest;
         s.Scale = new Vector2(Scale, Scale);
     }
 
@@ -56,5 +56,5 @@ public static class Art
 
     public static float TileSize => Cartoon ? 1f / TileScale : 1f;
     public static CanvasItem.TextureFilterEnum TileFilter =>
-        Cartoon ? CanvasItem.TextureFilterEnum.Linear : CanvasItem.TextureFilterEnum.ParentNode;
+        Cartoon ? CanvasItem.TextureFilterEnum.Linear : CanvasItem.TextureFilterEnum.Nearest;
 }

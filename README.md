@@ -13,16 +13,25 @@ Godot_v4.8-stable_mono_win64.exe --path .
 
 **Controls:** WASD, arrow keys, or a gamepad's left stick or d-pad to move. Weapons fire on their own. Menus work with mouse, keyboard or gamepad.
 
-## Cartoon style test
-The cartoon look is a test mode; pixel art is still the default. Add `-- --cartoon` to the command above, or press **F2** in game to switch styles (this restarts the run). **F11** toggles fullscreen.
+**F11** toggles fullscreen and **Esc** leaves it.
 
-It uses `assets/cartoon/*.png`, exported from the Blender drawings in `tools/concept_art` with `export_sprites.py`. After exporting a new sprite, turn on **Mipmaps > Generate** in its import settings. Balance is the same in both styles, but the cartoon camera is 1.3x closer. Menus and the HUD still use the pixel icons.
+## Art
+The game uses the cartoon sprites in `assets/cartoon/`, drawn by the Blender Grease Pencil scripts in `tools/concept_art/`. To change one, edit its drawing and re-export everything:
+
+```
+blender -b --factory-startup --python tools/concept_art/export_sprites.py
+```
+
+For a brand-new sprite, turn on **Mipmaps > Generate** in its Godot import settings. Sizes and naming are in `docs/art-list.md`, and the design sheets are in `docs/concepts/`.
+
+Game logic runs in 640 x 360 units, but everything is drawn at the window's full resolution. The old pixel placeholders still work with `-- --pixel`.
 
 ## Layout
 | Path | What |
 |---|---|
 | `data/*.json` | All content: weapons, enemies, bosses, waves, evolutions (level-up picks), mutations (shop items). Balance the game here. A wave with `"boss": "<id>"` is a boss wave: no timer, it ends when the boss dies. |
-| `assets/sprites/*.png` | Pixel art. Placeholders for now: replace a PNG with Aseprite/PixelLab art of the same name. Sizes in `docs/art-list.md`. |
+| `assets/cartoon/*.png` | Cartoon sprites, exported from `tools/concept_art`. |
+| `assets/sprites/*.png` | Old pixel placeholders, only used with `--pixel`. |
 | `assets/tiles/*.svg` | Vector map art: floor, vessel walls, drifting decor. |
 | `tools/make_placeholders.ps1` | Regenerates the placeholder sprites and holds the shared palette. |
 | `scripts/Main.cs` | Runs a game: ticks every system and switches phases (wave, evolve, shop, end). |
@@ -54,7 +63,8 @@ Leave out `--god` to test dying. Other options:
 | `--wave=5` | Start at that wave (5 = boss). |
 | `--weapons=spore_cloud,enzyme_beam:2` | Replace the starting weapon; `:N` sets the tier. |
 | `--stand` | Germ stands still so enemies walk into weapon range. |
-| `--cartoon` | Use the cartoon style (also works without `--autotest`). |
+| `--worn=capsule,endospore` | Start with those mutations worn (looks only). |
+| `--pixel` | Use the old pixel placeholders (also works without `--autotest`). |
 | `--burst=0.2` | Take 12 screenshots that far apart (game seconds), then quit. |
 
 ## Exporting

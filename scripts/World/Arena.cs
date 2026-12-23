@@ -10,6 +10,8 @@ namespace ImmuneResponse;
 public partial class Arena : Node2D
 {
     const float WallThickness = 24f;
+    /// <summary>Extra vessel tissue shown above the top wall, behind the HUD and boss bar.</summary>
+    public const int TopMargin = 28;
 
     class Drifter
     {
@@ -67,6 +69,13 @@ public partial class Arena : Node2D
         float t = WallThickness;
         var walls = new Node2D { ZIndex = 1 };
         AddChild(walls);
+        walls.AddChild(new ColorRect
+        {
+            Color = new Color("#6e1c30"), // the outer colour of wall_vessel.svg
+            Position = r.Position - new Vector2(200, t + 200),
+            Size = new Vector2(r.Size.X + 400, 201),
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        });
         walls.AddChild(Wall(wallTex, r.Size.X + 2 * t, new Vector2(r.Position.X - t, r.Position.Y - t), 0, false));
         walls.AddChild(Wall(wallTex, r.Size.X + 2 * t, new Vector2(r.Position.X - t, r.End.Y), 0, true));
         walls.AddChild(Wall(wallTex, r.Size.Y + 2 * t, new Vector2(r.Position.X - t, r.End.Y + t), -Mathf.Pi / 2, false));

@@ -1,53 +1,25 @@
 # Art list
 
-Every sprite in the game is a placeholder PNG in `assets/sprites/`. To replace one, draw it in Aseprite or PixelLab
-and save it over the file with the **same name and size**. Godot picks it up the next time the project is opened.
+The game's look is thick-ink cartoon art. Sprites live in `assets/cartoon/` and are exported from the drawings in
+`tools/concept_art/` by `export_sprites.py`, which also sets every size. Design sheets: `docs/concepts/`.
 
-- Game resolution is 640 × 360, scaled up by whole numbers (2× window, 3× at 1080p), so draw at the sizes below.
-- Transparent background. Leave about 1 px of empty space around the edge.
-- Outline colour `#241133` (dark plum) ties everything to the vector map. Palette: see `tools/make_placeholders.ps1`.
-- Weapon sprites point **right** (the game rotates them toward the target).
-- If you change a size noticeably, say so: hitboxes may need adjusting.
+- 8 texture pixels per game unit (sharp up to 4K). The screen is 640 x 360 units; the camera is zoomed 1.3x.
+- Transparent background, ink outline `#241133`.
+- Weapons and shots point **right**; characters that lean face **right**. The game rotates and flips them.
+- Green and purple belong to the germ, pale blue to the immune system. Red eyes are for bosses only.
+- Hitboxes come from `radius` in `data/`, not from the sprites.
 
-## Player
-| File | Size | Notes |
+| Files | What | Drawn in |
 |---|---|---|
-| `germ_bacterium.png` | 16 × 16 | The player germ. Faces right (flipped automatically). |
+| `germ_body`, `germ_body_bald`, `germ_leg_outer`, `germ_leg_inner` | The germ in parts, animated by `GermRig.cs`. Bald is used under antennae. Arms are drawn in code. | `germ8.py` |
+| `item_<mutation id>_back` / `_front` | Worn shop items, behind or in front of the body. Same canvas for all, so they line up. | `items.py` |
+| `icon_<mutation id>` | Shop card icon for each mutation. | `items.py` |
+| `antibody`, `neutrophil`, `macrophage`, `giant_leukocyte` | Enemies and the boss. | `enemies.py` |
+| `weapon_*` | The 8 weapons, also used as shop icons. Hand positions are in `Art.cs`. | `weapons.py` |
+| `proj_*`, `mine_toxin` | Shots and mines. `proj_antibody` is the boss's shot: keep its red centre so it reads as dangerous. | `export_sprites.py` |
+| `biomass`, `spawn_marker` | Currency drop and the blinking spawn warning. | `export_sprites.py` |
 
-## Enemies and boss
-| File | Size | Notes |
-|---|---|---|
-| `antibody.png` | 12 × 12 | Y-shaped antibody, swarm enemy. |
-| `neutrophil.png` | 14 × 14 | Charger (turns red and shakes before charging). |
-| `macrophage.png` | 24 × 24 | Slow tank. |
-| `giant_leukocyte.png` | 48 × 48 | Boss. Lumpy edges, lobed nucleus. |
-| `proj_antibody.png` | 7 × 7 | Boss ring shot. Keep the red centre so it reads as dangerous. |
+**Adding a shop mutation:** add it to `data/mutations.json`, draw it in `items.py` (`WEARABLES` and `ICONS`), add its id to
+`WearOrder` in `GermRig.cs`, then re-export.
 
-## Weapons (orbit the germ)
-| File | Size | Weapon |
-|---|---|---|
-| `weapon_toxin_spitter.png` | 9 × 9 | Toxin Spitter |
-| `weapon_spike_protein.png` | 12 × 5 | Spike Protein (melee thrust) |
-| `weapon_spore_cloud.png` | 10 × 10 | Spore Cloud |
-| `weapon_enzyme_beam.png` | 12 × 5 | Enzyme Beam |
-| `weapon_toxin_mine.png` | 9 × 9 | Toxin Mine |
-| `weapon_flagellum_whip.png` | 12 × 5 | Flagellum Whip |
-| `weapon_virion_swarm.png` | 9 × 9 | Virion Swarm |
-| `weapon_cell_burst.png` | 10 × 10 | Cell Burst |
-
-## Player projectiles and hazards
-| File | Size | Used by |
-|---|---|---|
-| `proj_toxin.png` | 6 × 6 | Toxin Spitter glob |
-| `proj_spore.png` | 6 × 6 | Spore Cloud (flies in an arc, then bursts) |
-| `proj_virion.png` | 5 × 5 | Virion Swarm (spins toward enemies) |
-| `proj_burst.png` | 5 × 5 | Cell Burst glob |
-| `mine_toxin.png` | 8 × 8 | Toxin Mine on the ground (blinks when armed) |
-
-Drawn in code, no sprite needed: spore clouds, the enzyme beam, the whip swing trail, damage numbers, rings.
-
-## Pickups and UI
-| File | Size | Notes |
-|---|---|---|
-| `biomass.png` | 7 × 7 | Currency/XP drop. Also the biomass icon in the HUD and shop. |
-| `spawn_marker.png` | 7 × 7 | Blinking red X where enemies are about to appear. |
+Drawn in code, no sprite needed: arms, spore clouds, the enzyme beam, the whip trail, damage numbers, rings.

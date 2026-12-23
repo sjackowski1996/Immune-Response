@@ -34,6 +34,7 @@ public partial class Main : Node2D
     public IAutoPanel Panel;
 
     float shake;
+    static bool startedFullscreen;
 
     public override void _Ready()
     {
@@ -62,7 +63,7 @@ public partial class Main : Node2D
             PositionSmoothingEnabled = true,
             PositionSmoothingSpeed = 8f,
             LimitLeft = (int)ArenaRect.Position.X - 24,
-            LimitTop = (int)ArenaRect.Position.Y - 24,
+            LimitTop = (int)ArenaRect.Position.Y - 24 - Arena.TopMargin, // keeps the HUD off the play area
             LimitRight = (int)ArenaRect.End.X + 24,
             LimitBottom = (int)ArenaRect.End.Y + 24,
             Position = Player.Position,
@@ -78,7 +79,12 @@ public partial class Main : Node2D
 
         Auto = AutoTest.FromArgs();
         if (Auto != null) AddChild(Auto);
-        else if (Art.Cartoon) DisplayServer.WindowSetMode(DisplayServer.WindowMode.Fullscreen);
+        else if (!startedFullscreen)
+        {
+            startedFullscreen = true; // once, so restarting a run keeps the window as the player left it
+            DisplayServer.WindowSetMode(DisplayServer.WindowMode.Fullscreen);
+        }
+        if (Auto != null) foreach (var id in Auto.StartWorn) Player.Wear(id);
         if (Auto?.StartWeapons != null)
         {
             foreach (var s in Weapons.Slots.ToArray()) Weapons.Remove(s);
@@ -127,14 +133,9 @@ public partial class Main : Node2D
     public override void _UnhandledKeyInput(InputEvent ev)
     {
         if (ev is not InputEventKey { Pressed: true, Echo: false } k) return;
-        if (k.Keycode == Key.F2) // compare art styles: pixel <-> cartoon
+        bool full = DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Fullscreen;
+        if (k.Keycode == Key.F11 || (k.Keycode == Key.Escape && full)) // Esc only leaves fullscreen
         {
-            Art.Cartoon = !Art.Cartoon;
-            GetTree().ReloadCurrentScene();
-        }
-        else if (k.Keycode == Key.F11)
-        {
-            bool full = DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Fullscreen;
             DisplayServer.WindowSetMode(full ? DisplayServer.WindowMode.Windowed : DisplayServer.WindowMode.Fullscreen);
         }
     }

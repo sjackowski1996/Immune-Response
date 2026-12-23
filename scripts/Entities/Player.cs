@@ -9,6 +9,8 @@ public partial class Player : Node2D
 
     public Stats Stats = new();
     public float Hp;
+    /// <summary>Ids of shop mutations bought this run; the germ wears each of them.</summary>
+    public readonly System.Collections.Generic.HashSet<string> Worn = new();
     public const float Radius = 6f;
 
     Sprite2D spr; // pixel style
@@ -17,7 +19,7 @@ public partial class Player : Node2D
 
     public override void _Ready()
     {
-        if (Art.Cartoon) AddChild(rig = new GermRig());
+        if (Art.Cartoon) AddChild(rig = new GermRig(true) { Position = new Vector2(0, -3) }); // hit circle on his belly, not his forehead
         else AddChild(spr = new Sprite2D { Texture = GameData.Tex("germ_bacterium") });
         Hp = Stats.MaxHp;
     }
@@ -84,6 +86,11 @@ public partial class Player : Node2D
             Hp = 0;
             Died?.Invoke();
         }
+    }
+
+    public void Wear(string mutationId)
+    {
+        if (Worn.Add(mutationId)) rig?.Dress(Worn);
     }
 
     public void Heal(float amount)
