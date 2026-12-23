@@ -20,6 +20,7 @@ public partial class WeaponSystem : Node2D
         public Sprite2D Spr;
         public float Cd, AtkT = -1, Recoil, ThrustLen;
         public Vector2 Aim = Vector2.Right, ThrustDir, Base;
+        public float Side = 1; // cartoon style: which side a lone weapon is held on, eased from -1 to 1
         public readonly List<Enemy> Hit = new();
     }
 
@@ -31,7 +32,8 @@ public partial class WeaponSystem : Node2D
     public Slot Add(WeaponDef def, int tier = 1)
     {
         if (Full) return null;
-        var s = new Sprite2D { Texture = GameData.Tex(def.Sprite) };
+        var s = new Sprite2D();
+        Art.Dress(s, def.Sprite);
         AddChild(s);
         var slot = new Slot { Def = def, Tier = tier, Spr = s, Cd = (float)Main.Rng.NextDouble() * 0.4f };
         Slots.Add(slot);
@@ -86,7 +88,7 @@ public partial class WeaponSystem : Node2D
     static void ApplyTierLook(Slot s)
     {
         // Slightly bigger at higher tiers so upgrades read at a glance.
-        float sc = 1f + 0.08f * (s.Tier - 1);
+        float sc = (1f + 0.08f * (s.Tier - 1)) * Art.Scale;
         s.Spr.Scale = new Vector2(sc, sc);
     }
 
@@ -101,12 +103,14 @@ public partial class WeaponSystem : Node2D
             var s = Slots[i];
             var d = s.Def;
             float ang = n == 1 ? 0.3f : Mathf.Tau * i / n + 0.3f;
-            s.Base = player.Position + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * 12f;
+            s.Base = player.Position + (Art.Cartoon ? HeldAt(s, i, n, dt) : new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * 12f);
 
             bool close = d.Kind == "melee" || d.Kind == "whip";
             float range = d.Range + st["range"] * (close ? 0.5f : 1f);
             var target = main.Enemies.Nearest(s.Base, range);
             if (target != null && s.AtkT < 0) s.Aim = (target.Pos - s.Base).Normalized();
+            else if (Art.Cartoon && n > 1 && s.AtkT < 0) // rest pointing away from his body
+                s.Aim = Vector2.FromAngle(Mathf.LerpAngle(s.Aim.Angle(), i % 2 == 0 ? 0 : Mathf.Pi, Mathf.Min(1f, 8f * dt)));
 
             s.Cd -= dt;
             float dmg = d.DamageAt(s.Tier) * st.DamageMult;
@@ -126,6 +130,17 @@ public partial class WeaponSystem : Node2D
             s.Spr.Rotation = s.Aim.Angle();
             s.Spr.FlipV = s.Aim.X < 0;
         }
+    }
+
+    // Cartoon style: pairs of hands, upper then lower then above the shoulders.
+    static readonly Vector2[] Holds = { new(15, -6), new(-15, -6), new(15, 6), new(-15, 6), new(13, -18), new(-13, -18) };
+
+    static Vector2 HeldAt(Slot s, int i, int n, float dt)
+    {
+        if (n > 1) return Holds[i];
+        // A lone weapon swaps to whichever side it is aiming at.
+        s.Side = Mathf.MoveToward(s.Side, s.Aim.X < 0 ? -1 : 1, 10f * dt);
+        return new Vector2(15 * s.Side, -1);
     }
 
     /// <summary>Ranged, homing, beam, lob and mine weapons. Returns true if it attacked.</summary>
@@ -182,7 +197,7 @@ public partial class WeaponSystem : Node2D
                     float off = count == 1 ? 0 : -spread / 2 + spread * k / (count - 1);
                     if (count > 1) off += ((float)Main.Rng.NextDouble() - 0.5f) * 0.08f;
                     Vector2 dir = s.Aim.Rotated(off);
-                    main.Projectiles.Fire(d.Projectile, s.Base + dir * 4f, dir * speed,
+                    main.Projectiles.Fire(d.Projectile, s.Base + dir * (Art.Cartoon ? 8f : 4f), dir * speed,
                         dmg, d.PierceAt(s.Tier), d.Knockback, life, turn);
                 }
                 return true;

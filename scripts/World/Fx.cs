@@ -46,7 +46,7 @@ public partial class Fx : Node2D
         foreach (var r in rings)
         {
             float k = r.T / r.Life;
-            DrawArc(r.Pos, r.R * (0.4f + 0.8f * k), 0, Mathf.Tau, 16, new Color(r.C, 1 - k), 1.5f);
+            DrawArc(r.Pos, r.R * (0.4f + 0.8f * k), 0, Mathf.Tau, 32, new Color(r.C, 1 - k), 1.5f);
         }
         var outline = new Color("#241133");
         foreach (var t in texts)

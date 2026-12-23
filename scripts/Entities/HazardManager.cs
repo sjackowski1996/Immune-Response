@@ -30,9 +30,8 @@ public partial class HazardManager : Node2D
     Sprite2D TakeSprite(string tex)
     {
         var s = pool.Count > 0 ? pool.Pop() : NewSprite();
-        s.Texture = GameData.Tex(tex);
+        Art.Dress(s, tex);
         s.Visible = true;
-        s.Scale = Vector2.One;
         s.Modulate = Colors.White;
         s.Rotation = 0;
         s.ZIndex = 1;

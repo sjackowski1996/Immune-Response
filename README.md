@@ -13,6 +13,11 @@ Godot_v4.8-stable_mono_win64.exe --path .
 
 **Controls:** WASD, arrow keys, or a gamepad's left stick or d-pad to move. Weapons fire on their own. Menus work with mouse, keyboard or gamepad.
 
+## Cartoon style test
+The cartoon look is a test mode; pixel art is still the default. Add `-- --cartoon` to the command above, or press **F2** in game to switch styles (this restarts the run). **F11** toggles fullscreen.
+
+It uses `assets/cartoon/*.png`, exported from the Blender drawings in `tools/concept_art` with `export_sprites.py`. After exporting a new sprite, turn on **Mipmaps > Generate** in its import settings. Balance is the same in both styles, but the cartoon camera is 1.3x closer. Menus and the HUD still use the pixel icons.
+
 ## Layout
 | Path | What |
 |---|---|
@@ -49,7 +54,8 @@ Leave out `--god` to test dying. Other options:
 | `--wave=5` | Start at that wave (5 = boss). |
 | `--weapons=spore_cloud,enzyme_beam:2` | Replace the starting weapon; `:N` sets the tier. |
 | `--stand` | Germ stands still so enemies walk into weapon range. |
+| `--cartoon` | Use the cartoon style (also works without `--autotest`). |
 | `--burst=0.2` | Take 12 screenshots that far apart (game seconds), then quit. |
 
 ## Exporting
-The `data/*.json` files are not Godot resources. When creating an export preset, add `data/*.json` to **Resources → Filters to export non-resource files**.
+The `data/*.json` files are not Godot resources. When creating an export preset, add `data/*.json, assets/tiles/*.svg` to **Resources → Filters to export non-resource files**.

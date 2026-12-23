@@ -53,6 +53,7 @@ public partial class Main : Node2D
         Player.Position = ArenaRect.GetCenter();
         Player.Died += OnPlayerDied;
         Weapons = Add(new WeaponSystem());
+        if (Art.Cartoon) Add(new GermRig.Hands());
         Projectiles = Add(new ProjectileManager());
         Fx = Add(new Fx());
 
@@ -65,6 +66,7 @@ public partial class Main : Node2D
             LimitRight = (int)ArenaRect.End.X + 24,
             LimitBottom = (int)ArenaRect.End.Y + 24,
             Position = Player.Position,
+            Zoom = Vector2.One * (Art.Cartoon ? 1.3f : 1f), // closer, so the faces read
         };
         AddChild(Cam);
         Cam.MakeCurrent();
@@ -76,6 +78,7 @@ public partial class Main : Node2D
 
         Auto = AutoTest.FromArgs();
         if (Auto != null) AddChild(Auto);
+        else if (Art.Cartoon) DisplayServer.WindowSetMode(DisplayServer.WindowMode.Fullscreen);
         if (Auto?.StartWeapons != null)
         {
             foreach (var s in Weapons.Slots.ToArray()) Weapons.Remove(s);
@@ -119,6 +122,21 @@ public partial class Main : Node2D
             : Vector2.Zero;
 
         Hud.Refresh();
+    }
+
+    public override void _UnhandledKeyInput(InputEvent ev)
+    {
+        if (ev is not InputEventKey { Pressed: true, Echo: false } k) return;
+        if (k.Keycode == Key.F2) // compare art styles: pixel <-> cartoon
+        {
+            Art.Cartoon = !Art.Cartoon;
+            GetTree().ReloadCurrentScene();
+        }
+        else if (k.Keycode == Key.F11)
+        {
+            bool full = DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Fullscreen;
+            DisplayServer.WindowSetMode(full ? DisplayServer.WindowMode.Windowed : DisplayServer.WindowMode.Fullscreen);
+        }
     }
 
     public void Shake(float amount) => shake = Mathf.Max(shake, amount);

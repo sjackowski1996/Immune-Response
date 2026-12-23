@@ -47,7 +47,7 @@ def flagellum(pen, x, y, side, length, thick):
     pen.tube(pts, thick, PURPLE)
 
 
-def germ8(sheet, kind, x, y, scale=1.0, seed=1, items=()):
+def germ8(sheet, kind, x, y, scale=1.0, seed=1, items=(), legs=True):
     v = VARIANTS[kind]
     shape = body(v)
     pen = Pen(sheet, x, y, scale, seed=seed)
@@ -56,7 +56,7 @@ def germ8(sheet, kind, x, y, scale=1.0, seed=1, items=()):
 
     for item in reversed(items):  # last worn = outermost, so it goes furthest back
         item(pen, "back", v)
-    for fx, side, length, thick in v["flagella"]:
+    for fx, side, length, thick in v["flagella"] if legs else ():
         edge = by - bry * math.sqrt(max(0, 1 - (fx / brx) ** 2))
         flagellum(pen, fx, edge, side, length, thick)
 

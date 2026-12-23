@@ -34,7 +34,8 @@ public partial class EnemyManager : Node2D
     public Enemy Spawn(EnemyDef def, Vector2 pos, float hpMult, float dmgMult)
     {
         Sprite2D s = pool.Count > 0 ? pool.Pop() : NewSprite();
-        s.Texture = GameData.Tex(def.Sprite);
+        Art.Dress(s, def.Sprite);
+        s.Rotation = 0;
         s.Visible = true;
         s.Position = pos;
         s.Offset = Vector2.Zero;
@@ -131,11 +132,12 @@ public partial class EnemyManager : Node2D
             e.Wobble += dt * 6f;
             float w = 0.06f * Mathf.Sin(e.Wobble);
             e.Spr.Position = e.Pos;
-            e.Spr.Scale = new Vector2(1 + w, 1 - w);
+            if (Art.Cartoon) w += CartoonMotion(e, dt);
+            e.Spr.Scale = new Vector2(1 + w, 1 - w) * Art.Scale;
             if (Mathf.Abs(dir.X) > 0.1f) e.Spr.FlipH = dir.X < 0;
             if (e.State == 1)
             {
-                e.Spr.Offset = new Vector2(Main.Rng.Next(-1, 2), Main.Rng.Next(-1, 2));
+                e.Spr.Offset = new Vector2(Main.Rng.Next(-1, 2), Main.Rng.Next(-1, 2)) / Art.Scale;
                 e.Spr.Modulate = new Color(1.6f, 0.8f, 0.8f);
             }
             else
@@ -145,6 +147,15 @@ public partial class EnemyManager : Node2D
             }
         }
         Active.RemoveAll(e => !e.Alive);
+    }
+
+    /// <summary>Waddle, charge spin and a squash when hit (or just spawned). Returns extra squash.</summary>
+    static float CartoonMotion(Enemy e, float dt)
+    {
+        if (e.Brain == null && e.State == 2) e.Spr.Rotation += (e.ChargeDir.X < 0 ? -20f : 20f) * dt;
+        else e.Spr.Rotation = (e.Brain != null ? 0.03f : 0.13f) * Mathf.Sin(e.Wobble * 1.3f);
+        float sinceHit = 0.08f - e.Flash;
+        return (e.Brain != null ? 0.05f : 0.28f) * Mathf.Max(0, 1f - sinceHit / 0.2f);
     }
 
     static Vector2 ChargeAI(Enemy e, Vector2 dir, float dist, float dt)

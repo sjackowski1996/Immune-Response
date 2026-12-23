@@ -26,13 +26,16 @@ public partial class Arena : Node2D
         rect = r;
         ZIndex = -10;
 
-        var floorTex = GD.Load<Texture2D>("res://assets/tiles/floor_bloodstream.svg");
+        float ts = Art.TileSize;
+        TextureFilter = Art.TileFilter;
+        var floorTex = Art.Tile("floor_bloodstream");
         AddChild(new Sprite2D
         {
             Texture = floorTex,
             Centered = false,
             RegionEnabled = true,
-            RegionRect = new Rect2(0, 0, r.Size.X + 128, r.Size.Y + 128),
+            RegionRect = new Rect2(0, 0, (r.Size.X + 128) / ts, (r.Size.Y + 128) / ts),
+            Scale = new Vector2(ts, ts),
             Position = r.Position - new Vector2(64, 64),
             TextureRepeat = TextureRepeatEnum.Enabled,
         });
@@ -41,10 +44,11 @@ public partial class Arena : Node2D
         string[] decor = { "decor_rbc", "decor_rbc", "decor_rbc_side", "decor_platelet" };
         for (int i = 0; i < 46; i++)
         {
-            var tex = GD.Load<Texture2D>($"res://assets/tiles/{decor[i % decor.Length]}.svg");
+            var tex = Art.Tile(decor[i % decor.Length]);
             var s = new Sprite2D
             {
                 Texture = tex,
+                Scale = new Vector2(ts, ts),
                 Position = new Vector2(r.Position.X + Randf() * r.Size.X, r.Position.Y + Randf() * r.Size.Y),
                 Rotation = Randf() * Mathf.Tau,
                 Modulate = new Color(1, 1, 1, 0.55f + Randf() * 0.3f),
@@ -59,7 +63,7 @@ public partial class Arena : Node2D
         }
 
         // Vessel walls. The SVG strip's bottom edge faces the arena, so each side is rotated/flipped.
-        var wallTex = GD.Load<Texture2D>("res://assets/tiles/wall_vessel.svg");
+        var wallTex = Art.Tile("wall_vessel");
         float t = WallThickness;
         var walls = new Node2D { ZIndex = 1 };
         AddChild(walls);
@@ -74,7 +78,8 @@ public partial class Arena : Node2D
         Texture = tex,
         Centered = false,
         RegionEnabled = true,
-        RegionRect = new Rect2(0, 0, length, WallThickness),
+        RegionRect = new Rect2(0, 0, length / Art.TileSize, WallThickness / Art.TileSize),
+        Scale = new Vector2(Art.TileSize, Art.TileSize),
         TextureRepeat = TextureRepeatEnum.Enabled,
         Position = pos,
         Rotation = rot,

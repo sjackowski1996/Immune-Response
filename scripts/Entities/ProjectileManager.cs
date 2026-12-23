@@ -33,7 +33,7 @@ public partial class ProjectileManager : Node2D
             p = new Proj { Spr = new Sprite2D() };
             AddChild(p.Spr);
         }
-        p.Spr.Texture = GameData.Tex(sprite);
+        Art.Dress(p.Spr, sprite);
         p.Spr.Visible = true;
         p.Pos = pos; p.Vel = vel; p.Life = life;
         p.Hit.Clear();

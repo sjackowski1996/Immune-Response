@@ -131,13 +131,14 @@ public static class GameData
         return JsonSerializer.Deserialize<T>(json, Opts);
     }
 
-    /// <summary>Pixel sprite by name from res://assets/sprites. Swap the PNG to change the art.</summary>
-    public static Texture2D Tex(string name)
+    /// <summary>Sprite by name from res://assets/(folder). Swap the PNG to change the art. World sprites use Art.Dress.</summary>
+    public static Texture2D Tex(string name, string folder = "sprites")
     {
-        if (!texCache.TryGetValue(name, out var t))
+        string key = $"{folder}/{name}";
+        if (!texCache.TryGetValue(key, out var t))
         {
-            t = GD.Load<Texture2D>($"res://assets/sprites/{name}.png");
-            texCache[name] = t;
+            t = GD.Load<Texture2D>($"res://assets/{key}.png");
+            texCache[key] = t;
         }
         return t;
     }

@@ -8,6 +8,7 @@ from ink import *
 PINK, PINK_LT, PINK_DK = "#ff7ab0", "#ffc2dc", "#c4437c"
 GOLD, GOLD_LT, GOLD_DK = "#ffc93c", "#fff0a8", "#d1881f"
 TAN, TAN_LT, TAN_DK = "#d3b48c", "#f3e2c4", "#97704f"
+SHOW_SHOTS = True  # draw each weapon mid-attack; the sprite exporter turns this off
 
 
 def blob(pen, pts, color, shade, depth=0.24, weight=0.045, mid=-50, span=95):
@@ -39,7 +40,8 @@ def toxin_spitter(pen):
     for x, y, r in ((-0.52, 0.10, 0.09), (-0.24, 0.24, 0.07), (-0.26, 0.0, 0.05)):
         pen.fill(ellipse(x, y, r), GREEN_LT)
     pen.line([(-0.74, 0.18), (-0.62, 0.34), (-0.44, 0.41)], 0.05, PURPLE_LT)
-    glob(pen, 0.94, 0.0, 0.13)
+    if SHOW_SHOTS:
+        glob(pen, 0.94, 0.0, 0.13)
 
 
 def spike_protein(pen):
@@ -67,14 +69,15 @@ def spore_cloud(pen):
     for x, y, r in ((-0.16, 0.42, 0.08), (0.14, 0.34, 0.10), (0.24, 0.02, 0.08)):
         pen.fill(ellipse(x, y, r, r * 0.85), INK)
         pen.fill(ellipse(x + 0.015, y - 0.015, r * 0.62, r * 0.5), GREEN_LT)
-    for x, y, r in ((0.62, 0.34, 0.15), (0.88, 0.58, 0.10), (0.44, 0.68, 0.10), (0.92, 0.20, 0.07)):
+    for x, y, r in ((0.62, 0.34, 0.15), (0.88, 0.58, 0.10), (0.44, 0.68, 0.10), (0.92, 0.20, 0.07)) if SHOW_SHOTS else ():
         glob(pen, x, y, r)
 
 
 def enzyme_beam(pen):
     """Ray gland: a glowing enzyme bulb focused by two folds."""
-    pen.line([(0.40, 0.04), (1.12, 0.04)], 0.13, GOLD, taper=(1, 0.75), sub=0)
-    pen.line([(0.40, 0.04), (1.10, 0.04)], 0.06, WHITE, taper=(1, 0.75), sub=0)
+    if SHOW_SHOTS:
+        pen.line([(0.40, 0.04), (1.12, 0.04)], 0.13, GOLD, taper=(1, 0.75), sub=0)
+        pen.line([(0.40, 0.04), (1.10, 0.04)], 0.06, WHITE, taper=(1, 0.75), sub=0)
     grip(pen, -0.40, -0.14)
     body = smooth([(-0.84, 0.04), (-0.68, 0.34), (-0.24, 0.40), (0.22, 0.24), (0.44, 0.17), (0.44, -0.10), (0.18, -0.18),
                    (-0.26, -0.28), (-0.68, -0.22)])
@@ -84,7 +87,7 @@ def enzyme_beam(pen):
     pen.fill(ellipse(-0.42, 0.14, 0.10, 0.07), GOLD_LT)
     for x, h in ((0.12, 0.31), (0.34, 0.25)):
         blob(pen, ellipse(x, 0.04, 0.075, h), PURPLE_LT, PURPLE, 0.4, 0.030)
-    for a in (55, 90, 125):  # glow ticks
+    for a in (55, 90, 125) if SHOW_SHOTS else ():  # glow ticks
         c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
         pen.line([(-0.36 + 0.52 * c, 0.10 + 0.46 * s), (-0.36 + 0.68 * c, 0.10 + 0.62 * s)], 0.035, GOLD_DK, taper=(1, 0.6), sub=0)
 
@@ -111,7 +114,7 @@ def flagellum_whip(pen):
     pen.tube(handle, 0.135, TAN, ink=0.055, taper=(1, 1))
     for x, y in ((-0.84, -0.54), (-0.70, -0.36)):
         pen.line([(x - 0.10, y + 0.07), (x + 0.10, y - 0.07)], 0.034, TAN_DK, taper=(0.9, 0.9), sub=0)
-    for dx, dy in ((0.17, 0.02), (0.13, 0.14), (0.02, 0.18)):  # crack marks
+    for dx, dy in ((0.17, 0.02), (0.13, 0.14), (0.02, 0.18)) if SHOW_SHOTS else ():  # crack marks
         pen.line([(0.92 + dx * 0.7, -0.30 + dy * 0.7), (0.92 + dx * 1.5, -0.30 + dy * 1.5)], 0.032, GOLD_DK, taper=(1, 0.6), sub=0)
 
 
@@ -140,9 +143,10 @@ def virion_swarm(pen):
     for x, y, r in ((-0.52, 0.02, 0.15), (-0.18, 0.14, 0.13), (-0.18, -0.14, 0.11)):
         blob(pen, ellipse(x, y, r), INK, INK, weight=0.03)
         pen.fill(ellipse(x + 0.01, y - 0.02, r * 0.55), GOLD)
-    virion(pen, 0.42, 0.44, 0.26, -0.35)
-    virion(pen, 0.82, 0.06, 0.26, -0.15)
-    virion(pen, 0.42, -0.30, 0.26, 0.15)
+    if SHOW_SHOTS:
+        virion(pen, 0.42, 0.44, 0.26, -0.35)
+        virion(pen, 0.82, 0.06, 0.26, -0.15)
+        virion(pen, 0.42, -0.30, 0.26, 0.15)
 
 
 def cell_burst(pen):
@@ -155,7 +159,7 @@ def cell_burst(pen):
         blob(pen, ellipse(x, 0.04, 0.07, h), TAN, TAN_DK, 0.4, 0.030)
     blob(pen, ellipse(0.32, 0.05, 0.17, 0.48), PINK, PINK_DK, 0.3, 0.036)
     pen.fill(ellipse(0.35, 0.05, 0.075, 0.33), INK)
-    for x, y, r in ((0.64, 0.42, 0.10), (0.92, 0.26, 0.11), (0.66, 0.10, 0.12), (0.94, -0.10, 0.10), (0.64, -0.28, 0.10)):
+    for x, y, r in ((0.64, 0.42, 0.10), (0.92, 0.26, 0.11), (0.66, 0.10, 0.12), (0.94, -0.10, 0.10), (0.64, -0.28, 0.10)) if SHOW_SHOTS else ():
         glob(pen, x, y, r)
 
 

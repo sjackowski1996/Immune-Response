@@ -155,7 +155,8 @@ public partial class WaveDirector : Node2D
 
     Sprite2D NewSprite()
     {
-        var s = new Sprite2D { Texture = GameData.Tex("spawn_marker") };
+        var s = new Sprite2D();
+        Art.Dress(s, "spawn_marker");
         AddChild(s);
         return s;
     }

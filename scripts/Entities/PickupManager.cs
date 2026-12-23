@@ -22,9 +22,9 @@ public partial class PickupManager : Node2D
     {
         Sprite2D s = pool.Count > 0 ? pool.Pop() : NewSprite();
         s.Visible = true;
-        s.Texture = GameData.Tex("biomass");
+        Art.Dress(s, "biomass");
         float scale = 1f + Mathf.Min(0.6f, 0.15f * (value - 1));
-        s.Scale = new Vector2(scale, scale);
+        s.Scale *= scale;
         float a = (float)Main.Rng.NextDouble() * Mathf.Tau;
         Active.Add(new Pickup
         {

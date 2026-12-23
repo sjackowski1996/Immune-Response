@@ -11,13 +11,14 @@ public partial class Player : Node2D
     public float Hp;
     public const float Radius = 6f;
 
-    Sprite2D spr;
+    Sprite2D spr; // pixel style
+    GermRig rig;  // cartoon style
     float invuln, flash, regenTimer, bob;
 
     public override void _Ready()
     {
-        spr = new Sprite2D { Texture = GameData.Tex("germ_bacterium") };
-        AddChild(spr);
+        if (Art.Cartoon) AddChild(rig = new GermRig());
+        else AddChild(spr = new Sprite2D { Texture = GameData.Tex("germ_bacterium") });
         Hp = Stats.MaxHp;
     }
 
@@ -32,18 +33,10 @@ public partial class Player : Node2D
         var r = main.ArenaRect.Grow(-Radius);
         Position = Position.Clamp(r.Position, r.End);
 
-        if (Mathf.Abs(input.X) > 0.1f) spr.FlipH = input.X < 0;
-
-        // Squishy cell wobble, faster while swimming.
-        bob += dt * (input == Vector2.Zero ? 3f : 12f);
-        float w = 0.07f * Mathf.Sin(bob);
-        spr.Scale = new Vector2(1 + w, 1 - w);
-
         invuln -= dt;
         flash -= dt;
-        spr.Modulate = flash > 0 ? new Color(4, 4, 4)
-            : invuln > 0 ? new Color(1, 1, 1, 0.55f)
-            : Colors.White;
+        if (rig != null) rig.Animate(dt, input, flash > 0, invuln > 0);
+        else AnimatePixel(dt, input);
 
         // hp_regen = HP restored every 5 seconds
         float regen = Stats["hp_regen"];
@@ -53,6 +46,19 @@ public partial class Player : Node2D
             float interval = 5f / regen;
             while (regenTimer >= interval) { regenTimer -= interval; Heal(1); }
         }
+    }
+
+    void AnimatePixel(float dt, Vector2 input)
+    {
+        if (Mathf.Abs(input.X) > 0.1f) spr.FlipH = input.X < 0;
+
+        // Squishy cell wobble, faster while swimming.
+        bob += dt * (input == Vector2.Zero ? 3f : 12f);
+        float w = 0.07f * Mathf.Sin(bob);
+        spr.Scale = new Vector2(1 + w, 1 - w);
+        spr.Modulate = flash > 0 ? new Color(4, 4, 4)
+            : invuln > 0 ? new Color(1, 1, 1, 0.55f)
+            : Colors.White;
     }
 
     public void TakeDamage(float amount)
@@ -70,6 +76,7 @@ public partial class Player : Node2D
         Hp -= dmg;
         invuln = 0.4f;
         flash = 0.08f;
+        rig?.Hit();
         Main.I.Shake(3f);
         fx.Text(Position, dmg.ToString(), new Color("#ff4a5a"));
         if (Hp <= 0)
