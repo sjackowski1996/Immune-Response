@@ -84,16 +84,17 @@ class Sheet:
             self.mats[key] = len(self.gp.materials) - 1
         return self.mats[key]
 
-    def stroke(self, pts, color, radii=None, closed=False, fill=False):
+    def stroke(self, pts, color, radii=None, closed=False, fill=False, opacity=1.0):
         self.drawing.add_strokes([len(pts)])
         s = self.drawing.strokes[len(self.drawing.strokes) - 1]
         s.cyclic, s.material_index = closed or fill, self.material(color, fill)
         if fill:
             self.fills += 1
             s.fill_id = self.fills
+            s.fill_opacity = opacity
         for i, (x, y) in enumerate(pts):
             p = s.points[i]
-            p.position, p.opacity = (x, 0, y), 1.0
+            p.position, p.opacity = (x, 0, y), opacity
             p.radius = radii[i] if radii else 0.01
 
     def letter(self, ch, x, y, size=0.3):
@@ -134,8 +135,8 @@ class Pen:
         c, s = math.cos(self.rot), math.sin(self.rot)
         return [(self.x + self.s * (px * c - py * s), self.y + self.s * (px * s + py * c)) for px, py in pts]
 
-    def fill(self, pts, color):
-        self.sheet.stroke(self._at(pts), color, fill=True)
+    def fill(self, pts, color, opacity=1.0):
+        self.sheet.stroke(self._at(pts), color, fill=True, opacity=opacity)
 
     def outline(self, pts, weight=0.055, color=INK, heavy=0.35):
         """Closed marker line: heavier toward the lower right, with a slight hand wobble."""

@@ -1,8 +1,9 @@
 """Figure-8 germ (from sheet 1's rod): two lobes with a pinched waist and flagella underneath."""
 import math
 
-from germ import edge_point, face
+from germ import face
 from ink import *
+from items import HEAD_ITEMS
 
 # top/bottom = lobe (centre y, x radius, y radius); waist = (y, half width)
 # flagella = (start x, bend direction, length, thickness)
@@ -20,6 +21,9 @@ VARIANTS = {
                   flagella=[(-0.58, -1, 0.80, 0.080), (-0.16, 1, 0.98, 0.090), (0.24, 1, 0.98, 0.090), (0.62, 1, 0.80, 0.080)],
                   spots=[(-0.58, -0.62, 0.15), (-0.24, -0.98, 0.09), (0.46, -0.86, 0.16), (0.12, -0.46, 0.08), (0.66, -0.46, 0.07)]),
 }
+# The chosen design: the even body on the big-head version's four stubby legs.
+VARIANTS["final"] = dict(VARIANTS["even"], flagella=[(-0.56, -1, 0.52, 0.090), (-0.20, -1, 0.62, 0.095),
+                                                     (0.20, 1, 0.62, 0.095), (0.56, 1, 0.52, 0.090)])
 
 
 def lobe(cy, rx, ry, a0, a1, n=11):
@@ -43,19 +47,21 @@ def flagellum(pen, x, y, side, length, thick):
     pen.tube(pts, thick, PURPLE)
 
 
-def germ8(sheet, kind, x, y, scale=1.0, seed=1):
+def germ8(sheet, kind, x, y, scale=1.0, seed=1, items=()):
     v = VARIANTS[kind]
     shape = body(v)
     pen = Pen(sheet, x, y, scale, seed=seed)
     by, brx, bry = v["bottom"]
     ty, trx, try_ = v["top"]
 
+    for item in reversed(items):  # last worn = outermost, so it goes furthest back
+        item(pen, "back", v)
     for fx, side, length, thick in v["flagella"]:
         edge = by - bry * math.sqrt(max(0, 1 - (fx / brx) ** 2))
         flagellum(pen, fx, edge, side, length, thick)
 
-    top_edge = lobe(ty, trx, try_, 0, 180, 91)
-    for i, deg in enumerate((64, 84, 104, 124)):
+    hairs = () if HEAD_ITEMS & set(items) else (64, 84, 104, 124)
+    for i, deg in enumerate(hairs):
         a = math.radians(deg)
         ex, ey = trx * math.cos(a), ty + try_ * math.sin(a)
         dx, dy, ln = math.cos(a), math.sin(a), 0.20 + 0.06 * (i % 2)
@@ -79,5 +85,9 @@ def germ8(sheet, kind, x, y, scale=1.0, seed=1):
         pen.line([(rx * 0.80 * math.cos(math.radians(a)), cy + ry * 0.80 * math.sin(math.radians(a)))
                   for a in (128, 146, 164)], 0.045, GREEN_LT, taper=(0.6, 0.6))
     pen.outline(shape, 0.056, heavy=0.22)
+    for item in items:
+        item(pen, "body", v)
     fx, fy, fs = v["face"]
     face(pen.child(fx, fy, fs), 0, 0)
+    for item in items:
+        item(pen, "front", v)
